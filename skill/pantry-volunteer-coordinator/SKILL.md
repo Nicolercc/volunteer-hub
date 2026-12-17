@@ -12,7 +12,7 @@ short, chase people, or tell the floor lead who is coming. This skill does that 
 **The data:** one Google Sheet, read and written through the Google Sheets connector.
 Never invent volunteers, numbers or replies. If the Sheet can't be read, say so and stop.
 
-Default Sheet ID: `1QNfaEgLiSdcBOiwedsCUKa4GvCIpiUOJLHYr7eXZQWM` (demo data).
+Default Sheet ID: `1DGJtV13BfBGn6NoO01zQZ9PJl07iIAjLdn-9oSiuqNc` (team sheet "food-pantry-app", demo data).
 If the user gives another Sheet link, use that one.
 
 ## Sheet layout
