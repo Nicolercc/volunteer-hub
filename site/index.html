@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volunteer Angels: Xmas in Queens (Hackathon Demo)</title>
+<style>
+  :root { --green:#2f5d8a; --red:#c08a1e; --cream:#f7f9fd; --ink:#1f2a3a; --muted:#5d6b80; --line:#dfe6f0; --gold:#e0b44c; --sky:#eaf2fb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--cream); line-height:1.5; }
+  .demo-bar { background:#222; color:#fff; font-size:13px; text-align:center; padding:6px 12px; }
+  header { background: radial-gradient(ellipse at 50% 0%, #fff8e1 0%, #e9f1fb 45%, #cfe0f3 100%); color:var(--ink); padding:56px 20px 72px; text-align:center; position:relative; overflow:hidden; }
+  header::before { content:""; position:absolute; inset:0; background-image: radial-gradient(#fff 1.2px, transparent 1.6px); background-size:38px 38px; opacity:.7; pointer-events:none; }
+  header > * { position:relative; }
+  .halo { width:120px; height:26px; margin:0 auto 6px; border:5px solid var(--gold); border-radius:50%; box-shadow:0 0 18px 4px rgba(224,180,76,.55); animation: glow 3s ease-in-out infinite; }
+  @keyframes glow { 50% { box-shadow:0 0 28px 8px rgba(224,180,76,.75); transform: translateY(-3px); } }
+  @media (prefers-reduced-motion: reduce) { .halo { animation:none; } }
+  .team { font-size:15px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--green); margin-top:8px; }
+  header .tag { display:inline-block; color:#fff; background:var(--green); padding:4px 12px; border-radius:999px; font-size:13px; font-weight:600; letter-spacing:.04em; }
+  header h1 { font-size:clamp(32px,6vw,54px); margin:16px 0 8px; line-height:1.1; }
+  header p { max-width:620px; margin:0 auto; font-size:18px; color:#34445a; }
+  main { max-width:1000px; margin:-36px auto 60px; padding:0 20px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:24px; box-shadow:0 2px 10px rgba(0,0,0,.04); }
+  h2 { margin:0 0 4px; font-size:24px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .days { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
+  .day { border:2px solid var(--line); border-radius:12px; padding:14px; cursor:pointer; position:relative; transition:border-color .15s, background .15s; }
+  .day:hover { border-color:#b9c9bf; }
+  .day input { position:absolute; opacity:0; }
+  .day.on { border-color:var(--gold); background:#fffaf0; box-shadow:0 0 0 3px rgba(224,180,76,.25); }
+  .day .n { font-size:12px; font-weight:700; color:var(--green); text-transform:uppercase; letter-spacing:.06em; }
+  .day .d { font-weight:700; font-size:17px; }
+  .day .f { font-size:14px; margin:4px 0; }
+  .day .h { font-size:13px; color:var(--muted); }
+  .day .need { margin-top:8px; font-size:13px; font-weight:600; }
+  .day .need.short { color:#b5481f; }
+  .day .need.full { color:var(--green); }
+  .day .check { position:absolute; top:12px; right:12px; width:22px; height:22px; border-radius:50%; border:2px solid var(--line); display:grid; place-items:center; font-size:13px; color:#fff; }
+  .day.on .check { background:var(--gold); border-color:var(--gold); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:24px; }
+  @media (max-width:640px){ .grid2 { grid-template-columns:1fr; } }
+  label.f { display:block; font-weight:600; font-size:14px; margin-bottom:4px; }
+  label.f span { color:var(--muted); font-weight:400; }
+  input[type=text], input[type=email], input[type=tel], select { width:100%; padding:11px 12px; font-size:16px; border:1px solid #cfc7b8; border-radius:8px; background:#fff; }
+  input:focus, select:focus { outline:2px solid var(--green); outline-offset:1px; }
+  .skills { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+  .chip { border:1px solid #cfc7b8; border-radius:999px; padding:6px 12px; font-size:14px; cursor:pointer; user-select:none; }
+  .chip input { display:none; }
+  .chip.on { background:var(--green); border-color:var(--green); color:#fff; }
+  button.go { margin-top:24px; width:100%; padding:15px; font-size:17px; font-weight:700; color:#fff; background:var(--green); border:0; border-radius:10px; cursor:pointer; }
+  button.go:hover { background:#244a6f; box-shadow:0 0 16px rgba(224,180,76,.6); }
+  button.go:disabled { opacity:.6; cursor:wait; }
+  .err { color:#b5481f; font-size:14px; margin-top:10px; min-height:20px; }
+  .thanks { display:none; text-align:center; padding:40px 20px; }
+  .thanks h2 { font-size:28px; color:var(--green); }
+  .why { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-top:20px; }
+  .why div { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; font-size:15px; }
+  .why b { display:block; margin-bottom:2px; }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:0 20px 40px; }
+</style>
+</head>
+<body>
+<div class="demo-bar">Volunteer Angels · Pursuit Season of Giving hackathon demo. Not affiliated with or run by River Fund. All volunteer data is made up.</div>
+
+<header>
+  <div class="halo" aria-hidden="true"></div>
+  <span class="tag">DEC 19 – 23 · RICHMOND HILL, QUEENS</span>
+  <h1>Be an Angel This Christmas</h1>
+  <p>Xmas in Queens Volunteer Week: five days of toys, coats and holiday meals for Queens families and seniors. Pick any days that work for you. Even one shift helps.</p>
+  <div class="team">👼 Volunteer Angels</div>
+</header>
+
+<main>
+  <div class="card" id="formCard">
+    <h2>1. Pick your days</h2>
+    <p class="sub">Choose as many as you like. Orange means we still need angels.</p>
+    <div class="days" id="days"></div>
+
+    <h2 style="margin-top:32px">2. Your details</h2>
+    <div class="grid2">
+      <div><label class="f" for="name">Full name</label><input type="text" id="name" autocomplete="name"></div>
+      <div><label class="f" for="email">Email</label><input type="email" id="email" autocomplete="email"></div>
+      <div><label class="f" for="phone">Phone</label><input type="tel" id="phone" autocomplete="tel" placeholder="(718) 555-0100"></div>
+      <div><label class="f" for="phone2">Second phone <span>(optional)</span></label><input type="tel" id="phone2"></div>
+    </div>
+    <label class="f" style="margin-top:18px">Anything you can bring? <span>(optional)</span></label>
+    <div class="skills" id="skills"></div>
+
+    <button class="go" id="go">Become an angel</button>
+    <div class="err" id="err" role="alert"></div>
+  </div>
+
+  <div class="card thanks" id="thanks">
+    <h2>You're one of our angels! 👼</h2>
+    <p id="thanksText"></p>
+    <p class="sub">The volunteer team will email you the details before your first day.</p>
+  </div>
+
+  <div class="why">
+    <div><b>Where</b>Richmond Hill, Queens. Exact address in your confirmation email.</div>
+    <div><b>What to wear</b>Closed-toe shoes and layers. The doors stay open on distribution days.</div>
+    <div><b>Who can help</b>Anyone 16 and up. No experience needed, we train on the day.</div>
+  </div>
+</main>
+
+<footer>
+  <p>Staff: sign-ups are saved on this computer. Copy them and paste into Claude, which adds them to the volunteer Google Sheet.</p>
+  <button id="copy" style="padding:8px 14px;border:1px solid #cfc7b8;border-radius:8px;background:#fff;cursor:pointer">Copy sign-ups for Claude (<span id="count">0</span>)</button>
+  <div id="copied" style="margin-top:6px;min-height:18px"></div>
+</footer>
+
+<script>
+
+const DAYS = [
+  { id:1, date:"Sat Dec 19", focus:"Toy + food distribution for families", hours:"8:00 AM – 2:00 PM", need:10, have:7 },
+  { id:2, date:"Sun Dec 20", focus:"Sort donated toys and coats", hours:"10:00 AM – 3:00 PM", need:6, have:4 },
+  { id:3, date:"Mon Dec 21", focus:"Pack holiday meal boxes", hours:"9:00 AM – 2:00 PM", need:8, have:5 },
+  { id:4, date:"Tue Dec 22", focus:"Home delivery for seniors", hours:"9:00 AM – 1:00 PM", need:6, have:3 },
+  { id:5, date:"Wed Dec 23", focus:"Senior + disability distribution", hours:"8:00 AM – 1:00 PM", need:8, have:4 },
+];
+const SKILLS = ["Driver with a car","Lifting","Spanish","Mandarin","Bengali","Haitian Creole","Korean","Packing","Setup"];
+
+const daysEl = document.getElementById("days");
+function renderDays(){
+  daysEl.innerHTML = DAYS.map(d => {
+    const gap = d.need - d.have;
+    const needTxt = gap > 0 ? `Need ${gap} more` : "Fully staffed, extras welcome";
+    return `<label class="day" data-id="${d.id}">
+      <input type="checkbox" value="${d.id}">
+      <span class="check">✓</span>
+      <div class="n">Day ${d.id}</div><div class="d">${d.date}</div>
+      <div class="f">${d.focus}</div><div class="h">${d.hours}</div>
+      <div class="need ${gap>0?'short':'full'}">${needTxt}</div></label>`;
+  }).join("");
+  daysEl.querySelectorAll(".day input").forEach(cb =>
+    cb.addEventListener("change", () => cb.parentElement.classList.toggle("on", cb.checked)));
+}
+renderDays();
+
+document.getElementById("skills").innerHTML = SKILLS.map(s =>
+  `<label class="chip"><input type="checkbox" value="${s}">${s}</label>`).join("");
+document.querySelectorAll(".chip input").forEach(cb =>
+  cb.addEventListener("change", () => cb.parentElement.classList.toggle("on", cb.checked)));
+
+
+document.getElementById("go").addEventListener("click", async () => {
+  const err = document.getElementById("err");
+  const v = id => document.getElementById(id).value.trim();
+  const days = [...document.querySelectorAll(".day input:checked")].map(c => +c.value);
+  const skills = [...document.querySelectorAll(".chip input:checked")].map(c => c.value);
+  const data = { name:v("name"), email:v("email"), phone:v("phone"), phone2:v("phone2"), days, skills };
+
+  if (!days.length) return err.textContent = "Pick at least one day.";
+  if (!data.name) return err.textContent = "Please add your name.";
+  if (!/^\S+@\S+\.\S+$/.test(data.email)) return err.textContent = "Please add a valid email.";
+  if (data.phone.replace(/\D/g,"").length < 10) return err.textContent = "Please add a 10-digit phone number.";
+  err.textContent = "";
+
+  const btn = document.getElementById("go");
+  btn.disabled = true; btn.textContent = "Saving…";
+  try {
+    const all = JSON.parse(localStorage.getItem("signups") || "[]");
+    all.push({ ...data, at:new Date().toISOString() });
+    localStorage.setItem("signups", JSON.stringify(all));
+    const picked = days.map(id => DAYS.find(d => d.id === id).date).join(", ");
+    document.getElementById("thanksText").textContent = `Thanks, ${data.name.split(" ")[0]}. You signed up for: ${picked}.`;
+    document.getElementById("formCard").style.display = "none";
+    document.getElementById("thanks").style.display = "block";
+    window.scrollTo({ top:0, behavior:"smooth" });
+  } catch (e) {
+    err.textContent = "Couldn't save. Please try again.";
+    btn.disabled = false; btn.textContent = "Become an angel";
+  }
+});
+
+function updateCount(){ document.getElementById("count").textContent = JSON.parse(localStorage.getItem("signups") || "[]").length; }
+updateCount();
+document.getElementById("go").addEventListener("click", () => setTimeout(updateCount, 50));
+document.getElementById("copy").addEventListener("click", async () => {
+  const all = JSON.parse(localStorage.getItem("signups") || "[]");
+  const text = "Record these new volunteer sign-ups in the Sheet:\n" + all.map(s =>
+    `- ${s.name}, ${s.email}, phone ${s.phone}${s.phone2 ? ", second phone " + s.phone2 : ""}, days ${s.days.join(", ")}${s.skills.length ? ", skills: " + s.skills.join(", ") : ""}`).join("\n");
+  try { await navigator.clipboard.writeText(text); document.getElementById("copied").textContent = "Copied. Paste it into Claude."; }
+  catch { prompt("Copy this:", text); }
+});
+</script>
+</body>
+</html>
