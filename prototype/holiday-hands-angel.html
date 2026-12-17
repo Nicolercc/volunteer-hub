@@ -12,12 +12,26 @@
 footer{border-top:1px solid #ae88524b;padding:17px 0 24px;color:var(--muted);font-size:.85rem}
 dialog{width:min(510px,100% - 24px);max-height:calc(100dvh - 24px);background:#1b2029;color:var(--ivory);border:1px solid #ac8a59;padding:clamp(18px,5vw,32px);border-radius:12px;box-shadow:0 16px 70px #0009}dialog::backdrop{background:#070c15c9}dialog h2{font:400 clamp(2rem,6vw,3rem)/1.08 Georgia,serif;margin:0 0 4px}dialog p{margin:0 0 14px;color:var(--muted)}.close{float:right;background:transparent;color:var(--ivory);border:1px solid var(--hair);border-radius:50%;width:38px;height:38px;font-size:1.3rem}.name-label{display:grid;gap:5px;margin:15px 0}.name-label input{min-height:45px;background:#101620;color:var(--ivory);border:1px solid var(--hair);border-radius:5px;padding:8px 10px}fieldset{display:grid;gap:7px;margin:0 0 18px;padding:0;border:0}legend{font-weight:700;margin:0 0 6px}.choice{display:flex;align-items:center;gap:9px;min-height:46px;padding:7px 10px;border:1px solid var(--hair);border-radius:5px}.choice:has(:checked){background:#61513644;border-color:var(--gold)}.choice input{accent-color:var(--gold);width:18px;height:18px}.choice small{display:block;color:var(--muted)}.error{color:#ffb3a4!important}.confirmed{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:740px){.site{width:calc(100% - 32px)}.bar{min-height:62px}.hero{display:flex;flex-direction:column;align-items:stretch;padding:29px 0 24px;gap:16px}.art{order:-1;width:min(100%,435px);margin:auto;aspect-ratio:1/.76}.art:before{inset:0 10%}.art:after{inset:4% 13%}.star{top:1%}h1{font-size:clamp(3rem,15vw,4.75rem)}.copy p{margin:14px 0 18px}.motion{bottom:1%}}
+.copy,.art{min-width:0}
+#thanks{overflow-wrap:anywhere;font-size:clamp(2.75rem,6.3vw,6.2rem);line-height:1.04}
+.art figure{position:absolute;inset:0}
+.motion{min-height:44px}
+.close{width:44px;height:44px}
+@media(max-width:740px){
+  .hero{padding-top:16px}
+  .art{width:min(100%,45svh,435px)}
+  .motion{right:0;bottom:-10px}
+  .copy{padding-top:6px}
+  .date{font-size:.68rem}
+  .brand{font-size:1.12rem}
+  .action{width:100%}
+}
 </style>
 </head>
 <body><div class="site">
 <header class="bar"><div class="brand"><span aria-hidden="true">✦</span> Holiday Hands</div><div class="date">CHRISTMAS EVE · QUEENS</div></header>
 <main class="hero">
-  <section class="copy" aria-labelledby="title">
+  <section class="copy" aria-label="Christmas Eve volunteer sign-up">
     <div id="invitation"><h1 id="title">Be someone’s <em>angel.</em></h1>
     <p>Give three hours on Christmas Eve to help Queens neighbors bring a holiday meal home.</p>
     <button id="open" class="action" type="button">Choose a volunteer shift <span aria-hidden="true">↗</span></button></div>
@@ -218,9 +232,19 @@ if (!ctx) el('motion').hidden = true;
 motion(state.paused);
 
 const dialog = el('signup');
-const open = () => dialog.showModal();
-el('open').addEventListener('click', open);
-el('edit').addEventListener('click', open);
+function openSignup() {
+  el('error').hidden = true;
+  const form = el('form');
+  const field = form.querySelector('[name="name"]');
+  field.value = state.name;
+  for (const box of form.querySelectorAll('[name="shift"]')) {
+    box.checked = state.shifts.includes(box.value);
+  }
+  dialog.showModal();
+  field.focus();
+}
+el('open').addEventListener('click', openSignup);
+el('edit').addEventListener('click', openSignup);
 el('close').addEventListener('click', () => dialog.close());
 
 el('form').addEventListener('submit', event => {
@@ -244,7 +268,8 @@ el('form').addEventListener('submit', event => {
   el('confirmation').hidden = false;
   el('save-status').textContent = '';
   dialog.close();
-  el('thanks').focus();
+  el('thanks').focus({ preventScroll: true });
+  window.scrollTo(0, 0);
   if (state.paused) motion(true);
 });
 
