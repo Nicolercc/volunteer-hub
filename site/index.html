@@ -3,16 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Xmas in Queens: Volunteer Week (Hackathon Demo)</title>
+<title>Volunteer Angels: Xmas in Queens (Hackathon Demo)</title>
 <style>
-  :root { --green:#1f5c3d; --red:#b32121; --cream:#fbf7ef; --ink:#1d1d1b; --muted:#5f6b63; --line:#e4ddd0; }
+  :root { --green:#2f5d8a; --red:#c08a1e; --cream:#f7f9fd; --ink:#1f2a3a; --muted:#5d6b80; --line:#dfe6f0; --gold:#e0b44c; --sky:#eaf2fb; }
   * { box-sizing:border-box; }
   body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--cream); line-height:1.5; }
   .demo-bar { background:#222; color:#fff; font-size:13px; text-align:center; padding:6px 12px; }
-  header { background:var(--green); color:#fff; padding:56px 20px 64px; text-align:center; }
-  header .tag { display:inline-block; background:var(--red); padding:4px 12px; border-radius:999px; font-size:13px; font-weight:600; letter-spacing:.04em; }
+  header { background: radial-gradient(ellipse at 50% 0%, #fff8e1 0%, #e9f1fb 45%, #cfe0f3 100%); color:var(--ink); padding:56px 20px 72px; text-align:center; position:relative; overflow:hidden; }
+  header::before { content:""; position:absolute; inset:0; background-image: radial-gradient(#fff 1.2px, transparent 1.6px); background-size:38px 38px; opacity:.7; pointer-events:none; }
+  header > * { position:relative; }
+  .halo { width:120px; height:26px; margin:0 auto 6px; border:5px solid var(--gold); border-radius:50%; box-shadow:0 0 18px 4px rgba(224,180,76,.55); animation: glow 3s ease-in-out infinite; }
+  @keyframes glow { 50% { box-shadow:0 0 28px 8px rgba(224,180,76,.75); transform: translateY(-3px); } }
+  @media (prefers-reduced-motion: reduce) { .halo { animation:none; } }
+  .team { font-size:15px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--green); margin-top:8px; }
+  header .tag { display:inline-block; color:#fff; background:var(--green); padding:4px 12px; border-radius:999px; font-size:13px; font-weight:600; letter-spacing:.04em; }
   header h1 { font-size:clamp(32px,6vw,54px); margin:16px 0 8px; line-height:1.1; }
-  header p { max-width:620px; margin:0 auto; font-size:18px; opacity:.92; }
+  header p { max-width:620px; margin:0 auto; font-size:18px; color:#34445a; }
   main { max-width:1000px; margin:-36px auto 60px; padding:0 20px; }
   .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:24px; box-shadow:0 2px 10px rgba(0,0,0,.04); }
   h2 { margin:0 0 4px; font-size:24px; }
@@ -21,16 +27,16 @@
   .day { border:2px solid var(--line); border-radius:12px; padding:14px; cursor:pointer; position:relative; transition:border-color .15s, background .15s; }
   .day:hover { border-color:#b9c9bf; }
   .day input { position:absolute; opacity:0; }
-  .day.on { border-color:var(--green); background:#eef5f0; }
-  .day .n { font-size:12px; font-weight:700; color:var(--red); text-transform:uppercase; letter-spacing:.06em; }
+  .day.on { border-color:var(--gold); background:#fffaf0; box-shadow:0 0 0 3px rgba(224,180,76,.25); }
+  .day .n { font-size:12px; font-weight:700; color:var(--green); text-transform:uppercase; letter-spacing:.06em; }
   .day .d { font-weight:700; font-size:17px; }
   .day .f { font-size:14px; margin:4px 0; }
   .day .h { font-size:13px; color:var(--muted); }
   .day .need { margin-top:8px; font-size:13px; font-weight:600; }
-  .day .need.short { color:var(--red); }
+  .day .need.short { color:#b5481f; }
   .day .need.full { color:var(--green); }
   .day .check { position:absolute; top:12px; right:12px; width:22px; height:22px; border-radius:50%; border:2px solid var(--line); display:grid; place-items:center; font-size:13px; color:#fff; }
-  .day.on .check { background:var(--green); border-color:var(--green); }
+  .day.on .check { background:var(--gold); border-color:var(--gold); }
   .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:24px; }
   @media (max-width:640px){ .grid2 { grid-template-columns:1fr; } }
   label.f { display:block; font-weight:600; font-size:14px; margin-bottom:4px; }
@@ -41,10 +47,10 @@
   .chip { border:1px solid #cfc7b8; border-radius:999px; padding:6px 12px; font-size:14px; cursor:pointer; user-select:none; }
   .chip input { display:none; }
   .chip.on { background:var(--green); border-color:var(--green); color:#fff; }
-  button.go { margin-top:24px; width:100%; padding:15px; font-size:17px; font-weight:700; color:#fff; background:var(--red); border:0; border-radius:10px; cursor:pointer; }
-  button.go:hover { background:#951b1b; }
+  button.go { margin-top:24px; width:100%; padding:15px; font-size:17px; font-weight:700; color:#fff; background:var(--green); border:0; border-radius:10px; cursor:pointer; }
+  button.go:hover { background:#244a6f; box-shadow:0 0 16px rgba(224,180,76,.6); }
   button.go:disabled { opacity:.6; cursor:wait; }
-  .err { color:var(--red); font-size:14px; margin-top:10px; min-height:20px; }
+  .err { color:#b5481f; font-size:14px; margin-top:10px; min-height:20px; }
   .thanks { display:none; text-align:center; padding:40px 20px; }
   .thanks h2 { font-size:28px; color:var(--green); }
   .why { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-top:20px; }
@@ -54,18 +60,20 @@
 </style>
 </head>
 <body>
-<div class="demo-bar">Pursuit Season of Giving hackathon demo. Not affiliated with or run by River Fund. All volunteer data is made up.</div>
+<div class="demo-bar">Volunteer Angels · Pursuit Season of Giving hackathon demo. Not affiliated with or run by River Fund. All volunteer data is made up.</div>
 
 <header>
+  <div class="halo" aria-hidden="true"></div>
   <span class="tag">DEC 19 – 23 · RICHMOND HILL, QUEENS</span>
-  <h1>Xmas in Queens<br>Volunteer Week</h1>
-  <p>Five days of toys, coats and holiday meals for Queens families and seniors. Pick any days that work for you. Even one shift helps.</p>
+  <h1>Be an Angel This Christmas</h1>
+  <p>Xmas in Queens Volunteer Week: five days of toys, coats and holiday meals for Queens families and seniors. Pick any days that work for you. Even one shift helps.</p>
+  <div class="team">👼 Volunteer Angels</div>
 </header>
 
 <main>
   <div class="card" id="formCard">
     <h2>1. Pick your days</h2>
-    <p class="sub">Choose as many as you like. Red means we still need people.</p>
+    <p class="sub">Choose as many as you like. Orange means we still need angels.</p>
     <div class="days" id="days"></div>
 
     <h2 style="margin-top:32px">2. Your details</h2>
@@ -78,12 +86,12 @@
     <label class="f" style="margin-top:18px">Anything you can bring? <span>(optional)</span></label>
     <div class="skills" id="skills"></div>
 
-    <button class="go" id="go">Sign me up</button>
+    <button class="go" id="go">Become an angel</button>
     <div class="err" id="err" role="alert"></div>
   </div>
 
   <div class="card thanks" id="thanks">
-    <h2>You're on the list! 🎄</h2>
+    <h2>You're one of our angels! 👼</h2>
     <p id="thanksText"></p>
     <p class="sub">The volunteer team will email you the details before your first day.</p>
   </div>
@@ -106,8 +114,8 @@
 const DAYS = [
   { id:1, date:"Sat Dec 19", focus:"Toy + food distribution for families", hours:"8:00 AM – 2:00 PM", need:10, have:7 },
   { id:2, date:"Sun Dec 20", focus:"Sort donated toys and coats", hours:"10:00 AM – 3:00 PM", need:6, have:4 },
-  { id:3, date:"Mon Dec 21", focus:"Pack holiday meal boxes", hours:"9:00 AM – 2:00 PM", need:8, have:4 },
-  { id:4, date:"Tue Dec 22", focus:"Home delivery for seniors", hours:"9:00 AM – 1:00 PM", need:6, have:2 },
+  { id:3, date:"Mon Dec 21", focus:"Pack holiday meal boxes", hours:"9:00 AM – 2:00 PM", need:8, have:5 },
+  { id:4, date:"Tue Dec 22", focus:"Home delivery for seniors", hours:"9:00 AM – 1:00 PM", need:6, have:3 },
   { id:5, date:"Wed Dec 23", focus:"Senior + disability distribution", hours:"8:00 AM – 1:00 PM", need:8, have:4 },
 ];
 const SKILLS = ["Driver with a car","Lifting","Spanish","Mandarin","Bengali","Haitian Creole","Korean","Packing","Setup"];
@@ -161,7 +169,7 @@ document.getElementById("go").addEventListener("click", async () => {
     window.scrollTo({ top:0, behavior:"smooth" });
   } catch (e) {
     err.textContent = "Couldn't save. Please try again.";
-    btn.disabled = false; btn.textContent = "Sign me up";
+    btn.disabled = false; btn.textContent = "Become an angel";
   }
 });
 
