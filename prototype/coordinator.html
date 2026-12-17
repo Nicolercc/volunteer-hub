@@ -519,6 +519,7 @@ function renderSchedule(){
       if (!x.pid) return `<div class="slot open"><div class="role">Open spot</div>
           <div class="who"><b>Unfilled</b>${approved ? "" : `<button class="swapbtn" data-swap="${k}">Fill</button>`}</div>${picker}</div>`;
       const p = byId(x.pid); if (!p) return "";
+      x.name = p.name;
       return `<div class="slot"><div class="role">${esc(x.role)}</div>
         <div class="who"><b>${esc(p.name)}</b>${approved ? "" : `<button class="swapbtn" data-swap="${k}" aria-label="Swap ${esc(p.name)}">Swap</button>`}</div>
         <div>${p.canLift ? '<span class="tag lift">Lifts</span>' : ""}${p.languages.map(l => `<span class="tag">${esc(l)}</span>`).join("")}${p.source === "web" ? '<span class="tag web">web</span>' : ""}</div>
@@ -643,11 +644,14 @@ $("#sendAll").addEventListener("click", () => {
 });
 
 // ---------- approve ----------
+function saveApproved(){
+  const out = { approvedAt: new Date().toISOString(), shifts: {} };
+  for (const s of SHIFTS) out.shifts[s.label] = sched[s.id].filter(x => x.pid && byId(x.pid)).map(x => ({ id:x.pid, name:byId(x.pid).name, role:x.role }));
+  try { localStorage.setItem(SCHEDULE_KEY, JSON.stringify(out)); } catch {}
+}
 $("#approve").addEventListener("click", () => {
   approved = true; openSwap = null;
-  const out = { approvedAt: new Date().toISOString(), shifts: {} };
-  for (const s of SHIFTS) out.shifts[s.label] = sched[s.id].filter(x => x.pid).map(x => ({ id:x.pid, name:byId(x.pid).name, role:x.role }));
-  try { localStorage.setItem(SCHEDULE_KEY, JSON.stringify(out)); } catch {}
+  saveApproved();
   renderSchedule(); window.scrollTo({ top:0, behavior: REDUCED ? "auto" : "smooth" });
   toast("Schedule approved");
 });
@@ -678,10 +682,25 @@ $("#demoSignup").addEventListener("click", () => {
   localStorage.setItem(SIGNUPS_KEY, JSON.stringify(list));
   sync(true);
 });
+// Edited or withdrawn sign-ups: anyone no longer free for their assigned shift leaves an open (amber) spot.
+function reconcileSchedule(){
+  if (!sched) return [];
+  const changed = [];
+  for (const s of SHIFTS) for (const x of sched[s.id]){
+    if (!x.pid) continue;
+    const p = byId(x.pid);
+    if (!p || !p.shifts.includes(s.id)){ changed.push(x.name || (p && p.name) || "A volunteer"); Object.assign(x, { pid:null, role:"Open spot", why:"" }); }
+    else { x.name = p.name; }
+  }
+  return changed;
+}
 function sync(force){
   const added = loadPeople();
   refreshFilterOptions(); renderSignups();
-  if (sched && !approved) renderSchedule();
+  const changed = reconcileSchedule();
+  if (sched) renderSchedule();
+  if (approved && document.querySelector("#view-messages:not(.hide)")) renderMessages();
+  if (changed.length){ if (approved) saveApproved(); toast(`${changed.map(firstName).join(", ")} changed shifts. Their spot is open again.`); return; }
   if (added > 0) toast(`${added} new sign-up${added > 1 ? "s" : ""} from the web form${sched && !approved ? ". Suggest again to include them." : ""}`);
   else if (force) toast("Synced");
 }
