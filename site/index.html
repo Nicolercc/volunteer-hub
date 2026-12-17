@@ -110,6 +110,8 @@
 </footer>
 
 <script>
+// Apps Script web app URL (apps-script/Code.gs deployed from the Sheet). Empty = save in this browser only.
+const SCRIPT_URL = "";
 
 const DAYS = [
   { id:1, date:"Sat Dec 19", focus:"Toy + food distribution for families", hours:"8:00 AM – 2:00 PM", need:10, have:7 },
@@ -142,6 +144,18 @@ document.getElementById("skills").innerHTML = SKILLS.map(s =>
 document.querySelectorAll(".chip input").forEach(cb =>
   cb.addEventListener("change", () => cb.parentElement.classList.toggle("on", cb.checked)));
 
+// Live gaps straight from the Sheet's Summary tab.
+function loadGaps(){
+  if (!SCRIPT_URL) return;
+  fetch(SCRIPT_URL).then(r => r.json()).then(rows => {
+    const picked = [...document.querySelectorAll(".day input:checked")].map(c => +c.value);
+    rows.forEach(r => { const d = DAYS.find(x => x.id === r.day); if (d && !isNaN(r.need)) { d.need = r.need; d.have = r.have; } });
+    renderDays();
+    picked.forEach(id => { const cb = daysEl.querySelector(`input[value="${id}"]`); cb.checked = true; cb.parentElement.classList.add("on"); });
+  }).catch(() => {});
+}
+loadGaps();
+setInterval(loadGaps, 15000);
 
 document.getElementById("go").addEventListener("click", async () => {
   const err = document.getElementById("err");
@@ -159,9 +173,13 @@ document.getElementById("go").addEventListener("click", async () => {
   const btn = document.getElementById("go");
   btn.disabled = true; btn.textContent = "Saving…";
   try {
-    const all = JSON.parse(localStorage.getItem("signups") || "[]");
-    all.push({ ...data, at:new Date().toISOString() });
-    localStorage.setItem("signups", JSON.stringify(all));
+    if (SCRIPT_URL) {
+      await fetch(SCRIPT_URL, { method:"POST", mode:"no-cors", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(data) });
+    } else {
+      const all = JSON.parse(localStorage.getItem("signups") || "[]");
+      all.push({ ...data, at:new Date().toISOString() });
+      localStorage.setItem("signups", JSON.stringify(all));
+    }
     const picked = days.map(id => DAYS.find(d => d.id === id).date).join(", ");
     document.getElementById("thanksText").textContent = `Thanks, ${data.name.split(" ")[0]}. You signed up for: ${picked}.`;
     document.getElementById("formCard").style.display = "none";
@@ -173,7 +191,8 @@ document.getElementById("go").addEventListener("click", async () => {
   }
 });
 
-function updateCount(){ document.getElementById("count").textContent = JSON.parse(localStorage.getItem("signups") || "[]").length; }
+if (SCRIPT_URL) document.querySelector("footer").innerHTML = "<p>Sign-ups save straight to the pantry's Google Sheet. Claude reads it to find short days and draft follow-ups for staff.</p>";
+function updateCount(){ if (!document.getElementById("count")) return; document.getElementById("count").textContent = JSON.parse(localStorage.getItem("signups") || "[]").length; }
 updateCount();
 document.getElementById("go").addEventListener("click", () => setTimeout(updateCount, 50));
 document.getElementById("copy").addEventListener("click", async () => {
