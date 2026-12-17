@@ -34,7 +34,7 @@ Start by asking Marc two things:
 | `src/appsscript.json` | Settings: time zone, and a web app that runs as the owner and is open to anyone |
 | `test/run.js` | Tests with fake Google services. Run `node test/run.js` |
 
-**Current status:** tests pass against the fakes, and the page was checked in a phone-sized browser. **Nothing has run in a real Google account yet.**
+**Current status:** tests pass against the fakes, and the page was checked in a phone-sized browser. Setup is done through step 6: the code is uploaded to the team Sheet's Apps Script project, but **Set up tabs (step 7) has not run**, so nothing has run in the real account yet. See the progress log at the end.
 
 ## Data
 
@@ -110,3 +110,40 @@ Logins, reminders, text messages, a separate admin dashboard, shift times within
 
 - Organizers need to confirm that using the connector in the workflow meets the API/MCP rule. If not, the backup is an API call from Apps Script: the Claude API if someone has a key (send only days and headcounts, and keep the key in Script Properties), or the Open-Meteo weather API, which needs no key.
 - The team has not formally approved these defaults: whole days, an existing volunteer list, and an optional secondary phone. Build with them unless Marc says otherwise.
+
+## Progress log
+
+### 2026-12-16: local setup and first Google connection
+
+**Repo**
+- Added a root `.gitignore` (Node, Python, env files, OS, editor, and Synology Drive files). Pushed to `main`.
+- The local folder is named `food-pantry-app`. The GitHub repo is still `Nicolercc/volunteer-hub`.
+- This app (`CLAUDE.md`, `src/`, `test/run.js`) lives on branch `marc-initial-build`, not on `main`.
+- Ignored on purpose:
+  - `.clasp.json`: it holds the Apps Script project ID. Each person who deploys runs clasp themselves.
+  - `test/page.html`: `node test/run.js` regenerates it on every run, with a new random volunteer ID. Open it in a browser to preview the volunteer page.
+
+**Setup steps**
+- Step 1: `node test/run.js` prints `ALL PASS`.
+- Step 2: Node 22.23.4 and clasp 3.4.1 are installed.
+- Step 3: Marc turned on the Apps Script API.
+- Step 4: Marc ran `clasp login` with the Google account that owns the team Sheet.
+- Step 5: the Sheet already existed and had no script. To attach a script to an existing Sheet, use
+  `clasp create-script --title "Food Pantry Volunteers" --parentId <sheetId> --rootDir src`.
+  **Do not add `--type sheets`.** With it, clasp ignores `--parentId` and creates a new, empty Sheet. That happened once; the extra Sheet needs moving to the Drive trash by hand.
+  clasp overwrote `src/appsscript.json` both times. It was restored from a backup.
+- Step 6: plain `clasp push` printed "Skipping push" because it would not replace the online manifest without confirmation. `clasp push --force` uploaded all three files.
+
+**Not done yet**
+- Step 7 (**Food Pantry > 1. Set up tabs and sample data**) is on hold. The branch `feat/sheet-connection` points another Apps Script at the same Sheet with a different tab layout, so the team should pick one design first.
+- Steps 8–10 (deploy, paste the web app URL into Settings, run the checks).
+- Sheet sharing is currently "anyone with the link". Change it to Restricted before real data goes in.
+- The Claude Google Drive connector must be connected to the Sheet owner's account for the final check. In this session it could not see the owner's files.
+
+**Open team decision**
+The repo now holds three designs for the event:
+1. This Apps Script app: 5 days, emailed links, saves to the Sheet.
+2. `site/` and `skill/`: 5 days, an open sign-up page; saving to the Sheet is only on unmerged branches.
+3. `prototype/`: Christmas Eve with three shifts, browser storage only.
+
+Pick one event shape, one page, and one Sheet layout before step 7.
