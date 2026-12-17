@@ -26,6 +26,34 @@ dialog{width:min(510px,100% - 24px);max-height:calc(100dvh - 24px);background:#1
   .brand{font-size:1.12rem}
   .action{width:100%}
 }
+
+dialog { overscroll-behavior:contain; overflow:auto; }
+dialog::backdrop { backdrop-filter:blur(8px); }
+dialog h2 { padding-right:46px; }
+#step { color:var(--gold); font-size:.85rem; letter-spacing:.08em; text-transform:uppercase; }
+#progress { display:flex; gap:6px; margin-bottom:20px; }
+#progress span { height:4px; border-radius:4px; background:var(--hair); flex:1; }
+#progress .current { background:var(--gold); }
+.name-label input { width:100%; min-width:0; }
+fieldset { min-width:0; }
+.options { display:flex; flex-wrap:wrap; gap:8px; }
+.options .choice { flex:1 1 42%; }
+.choice { cursor:pointer; line-height:1.3; min-height:49px; }
+.choice input { flex:none; margin:0; }
+.choice small { margin-top:3px; }
+.choice:focus-within { outline:2px solid var(--gold); outline-offset:2px; }
+.controls { display:flex; gap:10px; }
+.controls .action { width:auto; flex:1; }
+#review, #preferences { overflow-wrap:anywhere; font-size:.95rem; }
+#review { border-left:2px solid var(--gold); padding-left:12px; }
+#preferences { margin-top:-8px; }
+#title { max-width:100%; }
+#title em { display:block; }
+@media(max-width:360px) {
+  .options .choice { flex-basis:100%; }
+  .controls { flex-wrap:wrap-reverse; }
+  .controls button { min-width:100%; }
+}
 </style>
 </head>
 <body><div class="site">
@@ -36,7 +64,7 @@ dialog{width:min(510px,100% - 24px);max-height:calc(100dvh - 24px);background:#1
     <p>Give three hours on Christmas Eve to help Queens neighbors bring a holiday meal home.</p>
     <button id="open" class="action" type="button">Choose a volunteer shift <span aria-hidden="true">↗</span></button></div>
     <div id="confirmation" hidden><h1 id="thanks" tabindex="-1"></h1>
-    <p id="receipt"></p>
+    <p id="receipt"></p><p id="preferences"></p>
     <div class="confirmed"><button id="save" class="action" type="button">Save your angel card</button><button id="edit" class="plain" type="button">Change shifts</button></div>
     <p id="save-status" role="status"></p></div>
   </section>
@@ -45,17 +73,58 @@ dialog{width:min(510px,100% - 24px);max-height:calc(100dvh - 24px);background:#1
 <footer>Concept demo. Not affiliated with or endorsed by River Fund New York. Use a demo name.</footer></div>
 <dialog id="signup" aria-labelledby="signup-title">
 <button id="close" class="close" type="button" aria-label="Close sign-up">×</button>
-<h2 id="signup-title">Give a little time</h2>
+<p id="step"></p>
+<div id="progress" aria-hidden="true"><span></span><span></span><span></span></div>
+<h2 id="signup-title" tabindex="-1"></h2>
 <p>Thursday, December 24 · Richmond Hill, Queens</p>
-<form id="form">
-<label class="name-label">First name <input name="name" maxlength="30" placeholder="e.g. Maria" required></label>
+<form id="form" novalidate autocomplete="off">
+<section data-step="About you">
+  <label class="name-label">First name
+    <input name="name" maxlength="30" placeholder="Maria" required aria-describedby="demo">
+  </label>
+  <p id="demo">Use a fictional first name for this demo.</p>
+</section>
+<section data-step="When and how" hidden>
+<p>Pick one or more three-hour shifts and any roles you’d enjoy.</p>
 <fieldset aria-describedby="error"><legend>Which shifts can you do?</legend>
-<label class="choice"><input type="checkbox" name="shift" value="8–11 AM"><span><strong>8–11 AM</strong><small>Unload and get ready</small></span></label>
-<label class="choice"><input type="checkbox" name="shift" value="11 AM–2 PM"><span><strong>11 AM–2 PM</strong><small>Pack and distribute meals</small></span></label>
-<label class="choice"><input type="checkbox" name="shift" value="2–5 PM"><span><strong>2–5 PM</strong><small>Help with final pickups</small></span></label>
+<label class="choice"><input type="checkbox" name="shifts" value="8–11 AM"><span><strong>8–11 AM</strong><small>Unload and get ready</small></span></label>
+<label class="choice"><input type="checkbox" name="shifts" value="11 AM–2 PM"><span><strong>11 AM–2 PM</strong><small>Pack and distribute meals</small></span></label>
+<label class="choice"><input type="checkbox" name="shifts" value="2–5 PM"><span><strong>2–5 PM</strong><small>Help with final pickups</small></span></label>
 </fieldset>
+<fieldset><legend>What would you like to do?</legend>
+<div class="options">
+  <label class="choice"><input type="checkbox" name="roles" value="Unloading">Unloading</label>
+  <label class="choice"><input type="checkbox" name="roles" value="Packing">Packing</label>
+  <label class="choice"><input type="checkbox" name="roles" value="Distribution line">Distribution line</label>
+  <label class="choice"><input type="checkbox" name="roles" value="Check-in">Check-in</label>
+  <label class="choice"><input type="checkbox" name="roles" value="Interpreter">Interpreter</label>
+</div></fieldset>
+<fieldset>
+  <legend>Can you lift 25+ lbs?</legend>
+  <div class="options">
+    <label class="choice"><input type="radio" name="lift" value="yes">Yes, I can</label>
+    <label class="choice"><input type="radio" name="lift" value="no">No, not today</label>
+  </div>
+</fieldset>
+</section>
+<section data-step="Languages" hidden>
+<p>Choose all the languages you speak so we can help neighbors feel at home.</p>
+<fieldset><legend>Which languages do you speak?</legend>
+<div class="options">
+  <label class="choice"><input type="checkbox" name="languages" value="English">English</label>
+  <label class="choice"><input type="checkbox" name="languages" value="Spanish">Spanish</label>
+  <label class="choice"><input type="checkbox" name="languages" value="Bengali">Bengali</label>
+  <label class="choice"><input type="checkbox" name="languages" value="Punjabi">Punjabi</label>
+  <label class="choice"><input type="checkbox" name="languages" value="Hindi/Urdu">Hindi/Urdu</label>
+  <label class="choice"><input type="checkbox" name="languages" value="Other">Other</label>
+</div></fieldset>
+<p id="review"></p>
+</section>
 <p id="error" class="error" role="alert" hidden></p>
-<button class="action" type="submit">Count me in <span aria-hidden="true">✦</span></button>
+<div class="controls">
+  <button class="plain" id="back" type="button">Back</button>
+  <button class="action" id="next" type="submit">Continue →</button>
+</div>
 </form></dialog>
 <script>
 const el = id => document.getElementById(id);
@@ -247,38 +316,61 @@ if (!ctx) el('motion').hidden = true;
 motion(state.paused);
 
 const dialog = el('signup');
-function openSignup() {
+const form = el('form');
+const steps = Array.from(form.querySelectorAll('[data-step]'));
+let step = 0;
+let signup = null;
+
+function clearError() {
   el('error').hidden = true;
-  const form = el('form');
-  const field = form.querySelector('[name="name"]');
-  field.value = state.name;
-  for (const box of form.querySelectorAll('[name="shift"]')) {
-    box.checked = state.shifts.includes(box.value);
+  for (const input of form.querySelectorAll('[aria-invalid]')) {
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-errormessage');
+  }
+}
+
+function showStep(index) {
+  clearError();
+  step = index;
+  steps.forEach((section, i) => { section.hidden = i !== step; });
+  el('step').textContent = 'Step ' + (step + 1) + ' of 3';
+  Array.from(el('progress').children).forEach((bar, i) => {
+    bar.classList.toggle('current', i <= step);
+  });
+  el('signup-title').textContent = steps[step].dataset.step;
+  el('back').hidden = step === 0;
+  el('next').textContent = step === 2 ? 'Count me in ✦' : 'Continue →';
+  if (step === 2) {
+    const data = new FormData(form);
+    el('review').textContent = [data.get('name').trim(), data.getAll('shifts').join(', '),
+      data.getAll('roles').join(', '), data.get('lift') === 'yes' ? 'Can lift 25+ lbs' : 'No lifting'].join(' · ');
+  }
+  dialog.scrollTop = 0;
+  el('signup-title').focus({ preventScroll: true });
+}
+
+function openSignup() {
+  form.reset();
+  if (signup) {
+    form.elements.namedItem('name').value = signup.name;
+    for (const input of form.querySelectorAll('input[type=checkbox]')) {
+      input.checked = signup[input.name].includes(input.value);
+    }
+    form.elements.namedItem('lift').value = signup.canLift ? 'yes' : 'no';
   }
   dialog.showModal();
-  field.focus();
+  showStep(signup ? 1 : 0);
 }
-el('open').addEventListener('click', openSignup);
-el('edit').addEventListener('click', openSignup);
-el('close').addEventListener('click', () => dialog.close());
 
-el('form').addEventListener('submit', event => {
-  event.preventDefault();
-  const data = new FormData(event.currentTarget);
-  const name = data.get('name').trim();
-  const shifts = data.getAll('shift');
-  const error = el('error');
-  if (!name || !shifts.length) {
-    error.textContent = !name ? 'Enter a first name.' : 'Choose at least one shift.';
-    error.hidden = false;
-    event.currentTarget.querySelector(!name ? '[name="name"]' : '[name="shift"]').focus();
-    return;
-  }
-  error.hidden = true;
-  state.name = name;
-  state.shifts = shifts;
-  el('thanks').textContent = 'Thank you, ' + name + '.';
-  el('receipt').textContent = 'Christmas Eve · ' + shifts.join(', ') + ' requested. Your demo sign-up is ready for coordinator review.';
+function confirmSignup(record) {
+  signup = record;
+  state.name = record.name;
+  state.shifts = record.shifts;
+  el('thanks').textContent = 'Thank you, ' + record.name + '.';
+  el('receipt').textContent = 'Christmas Eve · ' + record.shifts.join(', ') +
+    ' requested. Your demo sign-up is ready for coordinator review.';
+  el('preferences').textContent = [record.roles.join(', '), record.languages.join(', '),
+    record.canLift ? 'Can lift 25+ lbs' : 'No lifting'].join(' · ');
   el('invitation').hidden = true;
   el('confirmation').hidden = false;
   el('save-status').textContent = '';
@@ -286,6 +378,45 @@ el('form').addEventListener('submit', event => {
   el('thanks').focus({ preventScroll: true });
   window.scrollTo(0, 0);
   if (state.paused) motion(true);
+}
+
+el('open').addEventListener('click', openSignup);
+el('edit').addEventListener('click', openSignup);
+el('close').addEventListener('click', () => dialog.close());
+el('back').addEventListener('click', () => showStep(step - 1));
+form.addEventListener('input', clearError);
+
+const requiredFields = {
+  name: 'Enter a fictional first name.',
+  shifts: 'Choose at least one shift.',
+  roles: 'Choose at least one role.',
+  lift: 'Choose yes or no for lifting.',
+  languages: 'Choose at least one language.',
+};
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!dialog.open) return;
+  const data = new FormData(form);
+  for (const [key, message] of Object.entries(requiredFields)) {
+    const field = steps[step].querySelector('[name="' + key + '"]');
+    if (!field || data.get(key)?.trim()) continue;
+    el('error').textContent = message;
+    el('error').hidden = false;
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-errormessage', 'error');
+    field.focus();
+    return;
+  }
+  if (step < 2) return showStep(step + 1);
+  confirmSignup({
+    name: data.get('name').trim(),
+    shifts: data.getAll('shifts'),
+    roles: data.getAll('roles'),
+    languages: data.getAll('languages'),
+    canLift: data.get('lift') === 'yes',
+    status: 'requested',
+  });
 });
 
 el('save').addEventListener('click', () => {
