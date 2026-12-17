@@ -54,13 +54,29 @@ fieldset { min-width:0; }
   .controls { flex-wrap:wrap-reverse; }
   .controls button { min-width:100%; }
 }
+body {
+  background:radial-gradient(ellipse at 74% 32%,#243044 0,transparent 50%),
+    linear-gradient(165deg,#101620,#101928 55%,#100f19);
+  min-height:100svh;
+}
+.site { max-width:1160px; }
+.art:before { box-shadow:inset 0 0 56px #ebbd7717, 0 0 90px #cfa36e14; }
+.star { z-index:1; font-size:1.6rem; text-shadow:0 0 19px #ffca74; }
+.action { background:linear-gradient(115deg,#ffe6ad,#edc07a); box-shadow:0 6px 26px #ebb96d18; }
+#title em { text-shadow:0 0 50px #eeaa4929; }
+#invitation .event { color:var(--gold); font-size:.85rem; letter-spacing:.06em; margin:0 0 1.2rem; }
+@media(max-width:740px) {
+  .hero { min-height:0; }
+  #title { font-size:clamp(2.6rem,13.3vw,4.75rem); }
+  #invitation .event { margin-bottom:12px; }
+}
 </style>
 </head>
 <body><div class="site">
 <header class="bar"><div class="brand"><span aria-hidden="true">✦</span> Holiday Hands</div><div class="date">CHRISTMAS EVE · QUEENS</div></header>
 <main class="hero">
   <section class="copy" aria-label="Christmas Eve volunteer sign-up">
-    <div id="invitation"><h1 id="title">Be someone’s <em>angel.</em></h1>
+    <div id="invitation"><p class="event">Dec 24 · Richmond Hill, Queens</p><h1 id="title">Be someone’s <em>angel.</em></h1>
     <p>Give three hours on Christmas Eve to help Queens neighbors bring a holiday meal home.</p>
     <button id="open" class="action" type="button">Choose a volunteer shift <span aria-hidden="true">↗</span></button></div>
     <div id="confirmation" hidden><h1 id="thanks" tabindex="-1"></h1>
@@ -183,7 +199,7 @@ function renderScene(ctx, width, height, rotation, reveal, paused) {
     const bend = Math.sin(Math.PI * t);
     const spread = .64 + .36 * reveal;
     const flutter = paused ? 0 : Math.sin(time * 1.4 - t * .8) * .035;
-    const angle = (1 - reveal) * .56 + flutter;
+    const angle = (1 - reveal) * .46 * (1 - f.t) + flutter;
     const u = f.rootX + (f.tipX - f.rootX) * t + bend * 17;
     const v = f.rootY + (f.tipY - f.rootY) * t + bend * (37 - 51 * f.t) + offset;
     const x = (u * Math.cos(angle) - v * Math.sin(angle)) * spread;
@@ -260,10 +276,41 @@ function renderScene(ctx, width, height, rotation, reveal, paused) {
   paint();
 }
 
+let celebrationStart = null;
+
+function drawCelebration() {
+  if (celebrationStart === null || state.paused) return;
+  const elapsed = (performance.now() - celebrationStart) / 1000;
+  if (elapsed > 2.5) {
+    celebrationStart = null;
+    return;
+  }
+  const scale = Math.min(width, height);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.shadowColor = '#ffb749';
+  ctx.shadowBlur = 7;
+  for (const spark of sparks) {
+    const age = elapsed - spark.y * .38;
+    if (age < 0 || age > 2.1) continue;
+    const speed = scale * (.12 + .23 * spark.x);
+    const distance = speed * (1 - Math.exp(-age * 1.8));
+    const x = width / 2 + Math.cos(spark.phase) * distance;
+    const y = height * .55 + Math.sin(spark.phase) * distance - scale * age * (.21 - age * .08);
+    ctx.globalAlpha = Math.sin(Math.PI * age / 2.1);
+    ctx.fillStyle = spark.size > 1 ? '#ffd384' : '#ffb454';
+    ctx.beginPath();
+    ctx.arc(x, y, spark.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 function draw() {
   if (!ctx) return;
   ctx.clearRect(0, 0, width, height);
   renderScene(ctx, width, height, rotation, state.reveal, state.paused);
+  drawCelebration();
 }
 
 function animate(now) {
@@ -293,6 +340,7 @@ function motion(paused) {
   el('motion').textContent = paused ? 'Resume motion' : 'Pause motion';
   el('motion').setAttribute('aria-pressed', String(paused));
   if (paused) {
+    celebrationStart = null;
     cancelAnimationFrame(frame);
     frame = 0;
     rotation.x = rotation.y = 0;
@@ -471,6 +519,7 @@ form.addEventListener('submit', async event => {
     } catch {
       // The shared roster is saved even if this tab cannot remember the ID.
     }
+    if (!signup && !state.paused) celebrationStart = performance.now();
     confirmSignup(record);
   } catch {
     el('error').textContent = 'Couldn’t save to the shared roster. Check browser storage and try again.';
