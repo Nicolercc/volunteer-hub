@@ -1,6 +1,6 @@
 ---
 name: pantry-volunteer-coordinator
-description: Acts as the volunteer coordinator for a food pantry's multi-day holiday event (built for River Fund's Xmas in Queens, Richmond Hill). Reads the team's Google Sheet through the Google Sheets connector, finds which days are short on volunteers, picks who to ask, drafts recruitment emails in Gmail, and prints day-of rosters. Use when someone asks "who is coming", "where are we short", "fill the gaps", "send reminders", "roster for day 3", or anything about volunteers for the pantry event.
+description: Acts as the volunteer coordinator for a food pantry's multi-day holiday event (a concept demo modeled on a five-day holiday event in Richmond Hill, Queens; not affiliated with River Fund). Reads the team's Google Sheet through the Google Sheets connector, finds which days are short on volunteers, picks who to ask, drafts recruitment emails in Gmail, and prints day-of rosters. Use when someone asks "who is coming", "where are we short", "fill the gaps", "send reminders", "roster for day 3", or anything about volunteers for the pantry event.
 ---
 
 # Pantry Volunteer Coordinator
@@ -48,7 +48,7 @@ For each day with Gap > 0:
 Create **Gmail drafts**, one per volunteer, with the Gmail connector's `create_draft`.
 Never send. A person at the pantry reviews and sends.
 Email: short, warm, plain. Name the day, date, hours, what the work is, and ask them to
-reply with yes/no. Sign as "River Fund Volunteer Team". No made-up facts.
+reply with yes/no. Sign as "Holiday Hands volunteer team". Never sign as, or claim to speak for, River Fund or any real organization. No made-up facts.
 Then append one row per draft to `Outreach Log`
 (`append_values`: today's date, ID, name, "Drafted ask for Day N", "Claude").
 
