@@ -308,7 +308,7 @@ const FIXTURES = [
 const DEMO_POOL = [
   { name:"Imran Qureshi", shifts:["2–5 PM"], roles:["Interpreter"], languages:["English","Hindi/Urdu"], canLift:true },
   { name:"Dolores Vega", shifts:["8–11 AM","11 AM–2 PM"], roles:["Packing"], languages:["English","Spanish"], canLift:true },
-  { name:"Tenzin Dorje", shifts:["11 AM–2 PM"], roles:["Unloading"], languages:["English","Tibetan"], canLift:true },
+  { name:"Tenzin Dorje", shifts:["11 AM–2 PM"], roles:["Unloading"], languages:["English","Other"], canLift:true },
 ];
 
 // ---------- helpers ----------
@@ -342,10 +342,10 @@ function loadPeople(){
     if (["withdrawn","cancelled","canceled"].includes(String(r.status||"").toLowerCase())) return null;
     const shifts = [...new Set(asArr(r.shifts).map(normShift).filter(Boolean))];
     if (!shifts.length) return null;
-    const at = r.signedUpAt || r.createdAt || r.submittedAt;
+    // Web sign-ups come after the fixtures, in the order the volunteer page stored them.
     return {
       id: String(r.id || `web-${i}`), name: String(r.name).trim().slice(0,60), area: "Signed up on the web",
-      signedUpAt: at && !isNaN(new Date(at)) ? new Date(at).toISOString() : new Date(base + i).toISOString(),
+      signedUpAt: new Date(base + i).toISOString(),
       shifts, roles: asArr(r.roles), languages: asArr(r.languages).length ? asArr(r.languages) : ["English"],
       canLift: r.canLift === true, status: r.status || "requested", source:"web", order: 1000 + i,
     };
@@ -668,10 +668,13 @@ $("#run").addEventListener("click", runAgent);
 
 // ---------- shared record: demo sign-up + live refresh ----------
 $("#demoSignup").addEventListener("click", () => {
-  const list = readLocal();
+  const raw = localStorage.getItem(SIGNUPS_KEY);
+  let list = [];
+  try { list = raw === null ? [] : JSON.parse(raw); } catch { list = null; }
+  if (!Array.isArray(list)){ toast("The shared sign-up record isn't readable, so it was left untouched"); return; }
   const next = DEMO_POOL.find(d => !list.some(r => r && r.name === d.name));
   if (!next){ toast("All demo sign-ups are already added"); return; }
-  list.push({ id: "demo-" + Math.random().toString(36).slice(2,9), ...next, status:"requested", signedUpAt: new Date().toISOString() });
+  list.push({ id: "demo-" + Math.random().toString(36).slice(2,9), ...next, status:"requested" });
   localStorage.setItem(SIGNUPS_KEY, JSON.stringify(list));
   sync(true);
 });
