@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Holiday Hands · Christmas Eve</title>
+<style>
+:root{color-scheme:dark;--night:#101620;--ivory:#fff5de;--gold:#f3ce89;--muted:#decfb6;--hair:#74634d;--paper:#22242a}
+*{box-sizing:border-box}body{margin:0;background:var(--night);color:var(--ivory);font:16px/1.55 system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:4px}button:disabled{cursor:default}a{color:inherit}[hidden]{display:none!important}
+.site{width:min(1280px,100% - 40px);margin:auto}.bar{display:flex;justify-content:space-between;align-items:center;min-height:82px;border-bottom:1px solid #ae88524b;gap:12px}.brand{font:700 1.35rem Georgia,serif;letter-spacing:-.025em}.brand span,.date{color:var(--gold)}.date{font-size:.78rem;font-weight:700;letter-spacing:.07em;text-align:right}
+.hero{min-height:min(680px,79vh);display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.1fr);align-items:center;gap:clamp(10px,3vw,48px);padding:38px 0}.copy{position:relative;z-index:1}h1{font:400 clamp(3.3rem,7.7vw,7.2rem)/.9 Georgia,serif;letter-spacing:-.075em;margin:0;max-width:10ch}h1 em{font-weight:400;color:var(--gold)}.copy p{max-width:36ch;margin:22px 0;color:var(--muted)}.action,.plain{min-height:49px;border-radius:4px;padding:10px 17px;font-weight:750}.action{background:var(--gold);color:#17191e;border:1px solid var(--gold)}.action:hover{background:#ffe4ae}.plain{background:transparent;color:var(--ivory);border:1px solid var(--hair)}.plain:hover{background:#ffffff12}
+.art{position:relative;isolation:isolate;aspect-ratio:1/.96;min-width:0;display:grid;place-items:center}.art:before{content:'';position:absolute;inset:4% 11%;border:1px solid #bda16b59;border-radius:50% 50% 5px 5px / 38% 38% 5px 5px;background:radial-gradient(ellipse at 50% 55%,#73543d4a,transparent 65%),linear-gradient(155deg,#29222ea0,#0c1320 60%);box-shadow:0 0 65px #d7a35e12 inset;z-index:-2}.art:after{content:'';position:absolute;inset:7% 14%;border:1px solid #bda16b26;border-radius:50% 50% 0 0 / 38% 38% 0 0;z-index:-1}.art canvas{width:100%;height:100%;display:block;touch-action:pan-y}.art figure{margin:0;width:100%;height:100%}.motion{position:absolute;right:11%;bottom:0;background:#121925;color:var(--muted);border:1px solid var(--hair);padding:4px 9px;border-radius:4px;font-size:.8rem;min-height:36px}.star{position:absolute;left:49%;top:6%;color:var(--gold);font-size:1.2rem;pointer-events:none}
+footer{border-top:1px solid #ae88524b;padding:17px 0 24px;color:var(--muted);font-size:.85rem}
+dialog{width:min(510px,100% - 24px);max-height:calc(100dvh - 24px);background:#1b2029;color:var(--ivory);border:1px solid #ac8a59;padding:clamp(18px,5vw,32px);border-radius:12px;box-shadow:0 16px 70px #0009}dialog::backdrop{background:#070c15c9}dialog h2{font:400 clamp(2rem,6vw,3rem)/1.08 Georgia,serif;margin:0 0 4px}dialog p{margin:0 0 14px;color:var(--muted)}.close{float:right;background:transparent;color:var(--ivory);border:1px solid var(--hair);border-radius:50%;width:38px;height:38px;font-size:1.3rem}.name-label{display:grid;gap:5px;margin:15px 0}.name-label input{min-height:45px;background:#101620;color:var(--ivory);border:1px solid var(--hair);border-radius:5px;padding:8px 10px}fieldset{display:grid;gap:7px;margin:0 0 18px;padding:0;border:0}legend{font-weight:700;margin:0 0 6px}.choice{display:flex;align-items:center;gap:9px;min-height:46px;padding:7px 10px;border:1px solid var(--hair);border-radius:5px}.choice:has(:checked){background:#61513644;border-color:var(--gold)}.choice input{accent-color:var(--gold);width:18px;height:18px}.choice small{display:block;color:var(--muted)}.error{color:#ffb3a4!important}.confirmed{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:740px){.site{width:calc(100% - 32px)}.bar{min-height:62px}.hero{display:flex;flex-direction:column;align-items:stretch;padding:29px 0 24px;gap:16px}.art{order:-1;width:min(100%,435px);margin:auto;aspect-ratio:1/.76}.art:before{inset:0 10%}.art:after{inset:4% 13%}.star{top:1%}h1{font-size:clamp(3rem,15vw,4.75rem)}.copy p{margin:14px 0 18px}.motion{bottom:1%}}
+</style>
+</head>
+<body><div class="site">
+<header class="bar"><div class="brand"><span aria-hidden="true">✦</span> Holiday Hands</div><div class="date">CHRISTMAS EVE · QUEENS</div></header>
+<main class="hero">
+  <section class="copy" aria-labelledby="title">
+    <div id="invitation"><h1 id="title">Be someone’s <em>angel.</em></h1>
+    <p>Give three hours on Christmas Eve to help Queens neighbors bring a holiday meal home.</p>
+    <button id="open" class="action" type="button">Choose a volunteer shift <span aria-hidden="true">↗</span></button></div>
+    <div id="confirmation" hidden><h1 id="thanks" tabindex="-1"></h1>
+    <p id="receipt"></p>
+    <div class="confirmed"><button id="save" class="action" type="button">Save your angel card</button><button id="edit" class="plain" type="button">Change shifts</button></div>
+    <p id="save-status" role="status"></p></div>
+  </section>
+  <div class="art"><span class="star" aria-hidden="true">✧</span><figure aria-label="Gold and ivory angel wings beneath a halo"><canvas id="wings" aria-hidden="true"></canvas></figure><button id="motion" class="motion" type="button" aria-pressed="false">Pause motion</button></div>
+</main>
+<footer>Concept demo. Not affiliated with or endorsed by River Fund New York. Use a demo name.</footer></div>
+<dialog id="signup" aria-labelledby="signup-title">
+<button id="close" class="close" type="button" aria-label="Close sign-up">×</button>
+<h2 id="signup-title">Give a little time</h2>
+<p>Thursday, December 24 · Richmond Hill, Queens</p>
+<form id="form">
+<label class="name-label">First name <input name="name" maxlength="30" placeholder="e.g. Maria" required></label>
+<fieldset aria-describedby="error"><legend>Which shifts can you do?</legend>
+<label class="choice"><input type="checkbox" name="shift" value="8–11 AM"><span><strong>8–11 AM</strong><small>Unload and get ready</small></span></label>
+<label class="choice"><input type="checkbox" name="shift" value="11 AM–2 PM"><span><strong>11 AM–2 PM</strong><small>Pack and distribute meals</small></span></label>
+<label class="choice"><input type="checkbox" name="shift" value="2–5 PM"><span><strong>2–5 PM</strong><small>Help with final pickups</small></span></label>
+</fieldset>
+<p id="error" class="error" role="alert" hidden></p>
+<button class="action" type="submit">Count me in <span aria-hidden="true">✦</span></button>
+</form></dialog>
+<script>
+const el = id => document.getElementById(id);
+const canvas = el('wings');
+const ctx = canvas.getContext('2d');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const pointer = { x: 0, y: 0 };
+const rotation = { x: 0, y: 0 };
+const state = { name: '', shifts: [], reveal: 0, paused: reduced.matches };
+let width = 0;
+let height = 0;
+let dpr = 1;
+let time = 0;
+let frame = 0;
+
+// Each feather is a curved silhouette in wing-local coordinates.
+const feathers = [];
+for (const side of [-1, 1]) {
+  for (let layer = 0; layer < 3; layer++) {
+    const count = [13, 14, 12][layer];
+    for (let i = 0; i < count; i++) {
+      const p = i / (count - 1);
+      feathers.push({
+        side, i, layer,
+        root: [14 + (1-p) * (76 - layer * 11), 3 + p * (86 - layer * 17) - layer * 10, layer * 13],
+        angle: -.97 + 2.12 * p - layer * .17,
+        length: (1 - layer * .28) * (218 - p * 85 + Math.sin(p * Math.PI) * 20),
+        breadth: (1 - layer * .13) * (12 + p * 3),
+      });
+    }
+  }
+}
+const sparks = Array.from({length: 60}, (_, i) => ({
+  x: ((i * 173) % 997) / 997,
+  y: ((i * 293) % 991) / 991,
+  phase: i * .77,
+  size: .45 + (i % 5) * .3,
+}));
+
+function project(x, y, z) {
+  const a = rotation.x;
+  const b = rotation.y;
+  const xr = x * Math.cos(a) + z * Math.sin(a);
+  const zr = z * Math.cos(a) - x * Math.sin(a);
+  const yr = y * Math.cos(b) - zr * Math.sin(b);
+  const depth = y * Math.sin(b) + zr * Math.cos(b);
+  const scale = Math.min(width / 650, height / 470) * 740 / (740 - depth);
+  return [width / 2 + xr * scale, height * .51 + yr * scale];
+}
+
+function featherPoint(f, along, offset) {
+  const sweep = (1 - state.reveal) * .23 + (state.paused ? 0 : Math.sin(time * 1.3) * .05);
+  const angle = f.angle + sweep;
+  const curve = along * along * (19 + f.i * .65);
+  const x = f.root[0] + Math.cos(angle) * along * f.length - Math.sin(angle) * (offset + curve);
+  const y = f.root[1] + Math.sin(angle) * along * f.length + Math.cos(angle) * (offset + curve);
+  const z = f.root[2] + 35 * Math.sin(along * Math.PI) - along * f.length * sweep * .55;
+  return project(x * f.side, y, z);
+}
+
+function drawFeather(f) {
+  const start = featherPoint(f, 0, 0);
+  const tip = featherPoint(f, 1, 0);
+  const paint = ctx.createLinearGradient(...start, ...tip);
+  paint.addColorStop(0, ['#a67754','#b9976c','#d5b687'][f.layer]);
+  paint.addColorStop(.42, ['#dac093','#f5dfb5','#fff1d0'][f.layer]);
+  paint.addColorStop(1, ['#fff1d0','#fff4da','#fff9e7'][f.layer]);
+  ctx.beginPath();
+  ctx.moveTo(...start);
+  for (const side of [1, -1]) {
+    for (let n = 1; n <= 12; n++) {
+      const t = side === 1 ? n / 12 : 1 - n / 12;
+      const edge = f.breadth * Math.pow(Math.sin(t * Math.PI), .75) * side;
+      ctx.lineTo(...featherPoint(f, t, edge));
+    }
+  }
+  ctx.closePath();
+  ctx.fillStyle = paint;
+  ctx.fill();
+  ctx.strokeStyle = '#946d4e88';
+  ctx.lineWidth = .65;
+  ctx.stroke();
+  ctx.beginPath();
+  for (let i = 2; i <= 11; i++) {
+    const pt = featherPoint(f, i / 12, 0);
+    if (i === 2) ctx.moveTo(...pt); else ctx.lineTo(...pt);
+  }
+  ctx.strokeStyle = '#fff4d7a0';
+  ctx.stroke();
+}
+
+function draw() {
+  if (!ctx || !width || !height) return;
+  ctx.clearRect(0, 0, width, height);
+  const glow = ctx.createRadialGradient(width / 2, height * .51, 1, width / 2, height * .51, width * .45);
+  glow.addColorStop(0, 'rgba(255,209,136,' + (.13 + state.reveal * .2) + ')');
+  glow.addColorStop(1, 'rgba(255,209,136,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, width, height);
+  for (const star of sparks) {
+    const alpha = state.paused ? .4 : .4 + Math.sin(time * 2.1 + star.phase) * .26;
+    ctx.fillStyle = 'rgba(255,224,158,' + alpha + ')';
+    ctx.beginPath();
+    ctx.arc(width * (.08 + .84 * star.x), height * (.08 + .83 * star.y), star.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const center = project(0, -145, 0);
+  const scale = Math.min(width / 650, height / 470);
+  ctx.save();
+  ctx.shadowColor = '#ffd088';
+  ctx.shadowBlur = 15 + state.reveal * 12;
+  ctx.strokeStyle = '#ffdda1';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(...center, 61 * scale, 13 * scale, rotation.x * .1, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  for (const feather of feathers) drawFeather(feather);
+  const heart = project(0, 22, 60);
+  ctx.fillStyle = '#ffe5ac';
+  ctx.font = Math.max(15, 27 * scale) + 'px Georgia';
+  ctx.textAlign = 'center';
+  ctx.fillText('✦', ...heart);
+}
+
+function animate(now) {
+  frame = 0;
+  time = now / 1000;
+  rotation.x += (pointer.x * .39 - rotation.x) * .075;
+  rotation.y += (pointer.y * .28 - rotation.y) * .075;
+  state.reveal += ((state.name ? 1 : 0) - state.reveal) * .045;
+  draw();
+  if (!state.paused) frame = requestAnimationFrame(animate);
+}
+
+function resize() {
+  if (!ctx) return;
+  const rect = canvas.getBoundingClientRect();
+  width = rect.width;
+  height = rect.height;
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw();
+}
+
+function motion(paused) {
+  state.paused = paused;
+  el('motion').textContent = paused ? 'Resume motion' : 'Pause motion';
+  el('motion').setAttribute('aria-pressed', String(paused));
+  if (paused) {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    rotation.x = rotation.y = 0;
+    state.reveal = state.name ? 1 : 0;
+    draw();
+  } else if (!frame && ctx) {
+    frame = requestAnimationFrame(animate);
+  }
+}
+
+canvas.addEventListener('pointermove', event => {
+  const r = canvas.getBoundingClientRect();
+  pointer.x = 2 * (event.clientX - r.left) / r.width - 1;
+  pointer.y = 2 * (event.clientY - r.top) / r.height - 1;
+});
+canvas.addEventListener('pointerleave', () => { pointer.x = pointer.y = 0; });
+reduced.addEventListener('change', event => motion(event.matches));
+new ResizeObserver(resize).observe(canvas);
+el('motion').addEventListener('click', () => motion(!state.paused));
+if (!ctx) el('motion').hidden = true;
+motion(state.paused);
+
+const dialog = el('signup');
+const open = () => dialog.showModal();
+el('open').addEventListener('click', open);
+el('edit').addEventListener('click', open);
+el('close').addEventListener('click', () => dialog.close());
+
+el('form').addEventListener('submit', event => {
+  event.preventDefault();
+  const data = new FormData(event.currentTarget);
+  const name = data.get('name').trim();
+  const shifts = data.getAll('shift');
+  const error = el('error');
+  if (!name || !shifts.length) {
+    error.textContent = !name ? 'Enter a first name.' : 'Choose at least one shift.';
+    error.hidden = false;
+    event.currentTarget.querySelector(!name ? '[name="name"]' : '[name="shift"]').focus();
+    return;
+  }
+  error.hidden = true;
+  state.name = name;
+  state.shifts = shifts;
+  el('thanks').textContent = 'Thank you, ' + name + '.';
+  el('receipt').textContent = 'Christmas Eve · ' + shifts.join(', ') + ' requested. Your demo sign-up is ready for coordinator review.';
+  el('invitation').hidden = true;
+  el('confirmation').hidden = false;
+  el('save-status').textContent = '';
+  dialog.close();
+  el('thanks').focus();
+  if (state.paused) motion(true);
+});
+
+el('save').addEventListener('click', () => {
+  const card = document.createElement('canvas');
+  card.width = 1000;
+  card.height = 1160;
+  const pen = card.getContext('2d');
+  if (!pen) {
+    el('save-status').textContent = 'This browser couldn’t create the card.';
+    return;
+  }
+  pen.fillStyle = '#101620';
+  pen.fillRect(0, 0, 1000, 1160);
+  pen.strokeStyle = '#c9a66e';
+  pen.lineWidth = 2;
+  pen.strokeRect(35, 35, 930, 1090);
+  if (canvas.width && canvas.height) {
+    const ratio = Math.min(880 / canvas.width, 630 / canvas.height);
+    const w = canvas.width * ratio, h = canvas.height * ratio;
+    pen.drawImage(canvas, (1000 - w) / 2, 120 + (630 - h) / 2, w, h);
+  }
+  pen.fillStyle = '#f3ce89';
+  pen.textAlign = 'center';
+  pen.font = '32px Georgia';
+  pen.fillText('✦ HOLIDAY HANDS ✦', 500, 115);
+  pen.fillStyle = '#fff5de';
+  pen.font = '76px Georgia';
+  pen.fillText('Thank you, ' + state.name, 500, 839, 860);
+  pen.font = '29px system-ui';
+  pen.fillText('Christmas Eve · Richmond Hill, Queens', 500, 904, 860);
+  pen.fillText(state.shifts.join('  /  '), 500, 960, 860);
+  pen.font = '20px system-ui';
+  pen.fillText('Concept demo · Shift requested', 500, 1055);
+  const link = document.createElement('a');
+  link.href = card.toDataURL('image/png');
+  link.download = 'holiday-hands-angel-card.png';
+  link.click();
+  el('save-status').textContent = 'Your angel card is ready.';
+});
+</script>
+</body>
+</html>
