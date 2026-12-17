@@ -104,12 +104,15 @@
 </main>
 
 <footer>
-  <p>Staff: sign-ups are saved on this computer. Copy them and paste into Claude, which adds them to the volunteer Google Sheet.</p>
-  <button id="copy" style="padding:8px 14px;border:1px solid #cfc7b8;border-radius:8px;background:#fff;cursor:pointer">Copy sign-ups for Claude (<span id="count">0</span>)</button>
+  <p>Staff: sign-ups go straight into the volunteer Google Sheet. A backup copy is also kept on this computer.</p>
+  <button id="copy" style="padding:8px 14px;border:1px solid #cfc7b8;border-radius:8px;background:#fff;cursor:pointer">Copy backup sign-ups (<span id="count">0</span>)</button>
   <div id="copied" style="margin-top:6px;min-height:18px"></div>
 </footer>
 
 <script>
+// Where sign-ups go: the Web app URL from apps-script/Code.gs (Deploy > Web app).
+// It must end in /exec. Each submission is written straight into the volunteer Google Sheet.
+const SHEET_ENDPOINT = "PASTE_WEB_APP_URL_HERE";
 
 const DAYS = [
   { id:1, date:"Sat Dec 19", focus:"Toy + food distribution for families", hours:"8:00 AM – 2:00 PM", need:10, have:7 },
@@ -159,8 +162,13 @@ document.getElementById("go").addEventListener("click", async () => {
   const btn = document.getElementById("go");
   btn.disabled = true; btn.textContent = "Saving…";
   try {
+    // Send to the Google Sheet. text/plain keeps the browser from blocking the request (no CORS preflight).
+    const res = await fetch(SHEET_ENDPOINT, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(data) });
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.error || "Sheet rejected the sign-up");
+    // Also keep a copy on this computer, as a backup for staff.
     const all = JSON.parse(localStorage.getItem("signups") || "[]");
-    all.push({ ...data, at:new Date().toISOString() });
+    all.push({ ...data, id:out.id, at:new Date().toISOString() });
     localStorage.setItem("signups", JSON.stringify(all));
     const picked = days.map(id => DAYS.find(d => d.id === id).date).join(", ");
     document.getElementById("thanksText").textContent = `Thanks, ${data.name.split(" ")[0]}. You signed up for: ${picked}.`;
@@ -168,7 +176,8 @@ document.getElementById("go").addEventListener("click", async () => {
     document.getElementById("thanks").style.display = "block";
     window.scrollTo({ top:0, behavior:"smooth" });
   } catch (e) {
-    err.textContent = "Couldn't save. Please try again.";
+    console.error(e);
+    err.textContent = "Couldn't save your sign-up. Please check your connection and try again.";
     btn.disabled = false; btn.textContent = "Become an angel";
   }
 });
