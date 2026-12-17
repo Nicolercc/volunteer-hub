@@ -74,16 +74,18 @@ let frame = 0;
 // Each feather is a curved silhouette in wing-local coordinates.
 const feathers = [];
 for (const side of [-1, 1]) {
-  for (let layer = 0; layer < 3; layer++) {
-    const count = [13, 14, 12][layer];
+  for (let layer = 0; layer < 4; layer++) {
+    const count = 15 - layer;
+    const size = 1 - layer * .19;
     for (let i = 0; i < count; i++) {
-      const p = i / (count - 1);
+      const t = i / (count - 1);
       feathers.push({
-        side, i, layer,
-        root: [14 + (1-p) * (76 - layer * 11), 3 + p * (86 - layer * 17) - layer * 10, layer * 13],
-        angle: -.97 + 2.12 * p - layer * .17,
-        length: (1 - layer * .28) * (218 - p * 85 + Math.sin(p * Math.PI) * 20),
-        breadth: (1 - layer * .13) * (12 + p * 3),
+        side, layer, t,
+        rootX: 10 + (1 - t) * 105 * size,
+        rootY: 45 - (1 - t) * 105 * size,
+        tipX: 16 + (275 - t * 220 + 26 * Math.sin(t * Math.PI)) * size,
+        tipY: 45 + (-225 + 355 * Math.pow(t, .79)) * size,
+        breadth: (23 - 9 * t) * size,
       });
     }
   }
@@ -95,91 +97,104 @@ const sparks = Array.from({length: 60}, (_, i) => ({
   size: .45 + (i % 5) * .3,
 }));
 
-function project(x, y, z) {
-  const a = rotation.x;
-  const b = rotation.y;
-  const xr = x * Math.cos(a) + z * Math.sin(a);
-  const zr = z * Math.cos(a) - x * Math.sin(a);
-  const yr = y * Math.cos(b) - zr * Math.sin(b);
-  const depth = y * Math.sin(b) + zr * Math.cos(b);
-  const scale = Math.min(width / 650, height / 470) * 740 / (740 - depth);
-  return [width / 2 + xr * scale, height * .51 + yr * scale];
-}
+function renderScene(ctx, width, height, rotation, reveal, paused) {
+  function project(x, y, z) {
+    const a = rotation.x;
+    const b = rotation.y;
+    const xr = x * Math.cos(a) + z * Math.sin(a);
+    const zr = z * Math.cos(a) - x * Math.sin(a);
+    const yr = y * Math.cos(b) - zr * Math.sin(b);
+    const depth = y * Math.sin(b) + zr * Math.cos(b);
+    const scale = Math.min(width / 650, height / 470) * 740 / (740 - depth);
+    return [width / 2 + xr * scale, height * .51 + yr * scale];
+  }
 
-function featherPoint(f, along, offset) {
-  const sweep = (1 - state.reveal) * .23 + (state.paused ? 0 : Math.sin(time * 1.3) * .05);
-  const angle = f.angle + sweep;
-  const curve = along * along * (19 + f.i * .65);
-  const x = f.root[0] + Math.cos(angle) * along * f.length - Math.sin(angle) * (offset + curve);
-  const y = f.root[1] + Math.sin(angle) * along * f.length + Math.cos(angle) * (offset + curve);
-  const z = f.root[2] + 35 * Math.sin(along * Math.PI) - along * f.length * sweep * .55;
-  return project(x * f.side, y, z);
-}
+  function featherPoint(f, along, offset) {
+    const t = along;
+    const bend = Math.sin(Math.PI * t);
+    const spread = .64 + .36 * reveal;
+    const flutter = paused ? 0 : Math.sin(time * 1.4 - t * .8) * .035;
+    const angle = (1 - reveal) * .56 + flutter;
+    const u = f.rootX + (f.tipX - f.rootX) * t + bend * 17;
+    const v = f.rootY + (f.tipY - f.rootY) * t + bend * (37 - 51 * f.t) + offset;
+    const x = (u * Math.cos(angle) - v * Math.sin(angle)) * spread;
+    const y = u * Math.sin(angle) + v * Math.cos(angle);
+    const z = f.layer * 10 + 35 * bend - (1 - reveal) * u * .38;
+    return project(x * f.side, y, z);
+  }
 
-function drawFeather(f) {
-  const start = featherPoint(f, 0, 0);
-  const tip = featherPoint(f, 1, 0);
-  const paint = ctx.createLinearGradient(...start, ...tip);
-  paint.addColorStop(0, ['#a67754','#b9976c','#d5b687'][f.layer]);
-  paint.addColorStop(.42, ['#dac093','#f5dfb5','#fff1d0'][f.layer]);
-  paint.addColorStop(1, ['#fff1d0','#fff4da','#fff9e7'][f.layer]);
-  ctx.beginPath();
-  ctx.moveTo(...start);
-  for (const side of [1, -1]) {
-    for (let n = 1; n <= 12; n++) {
-      const t = side === 1 ? n / 12 : 1 - n / 12;
-      const edge = f.breadth * Math.pow(Math.sin(t * Math.PI), .75) * side;
-      ctx.lineTo(...featherPoint(f, t, edge));
+  function drawFeather(f) {
+    const start = featherPoint(f, 0, 0);
+    const tip = featherPoint(f, 1, 0);
+    const paint = ctx.createLinearGradient(...start, ...tip);
+    paint.addColorStop(0, ['#815438','#ab7641','#bf925b','#ebcc91'][f.layer]);
+    paint.addColorStop(.42, ['#dab47a','#f2d29b','#f4deaf','#fff1d0'][f.layer]);
+    paint.addColorStop(1, ['#ffedc2','#fff1d0','#fff4da','#fff9e7'][f.layer]);
+    ctx.beginPath();
+    ctx.moveTo(...start);
+    for (const side of [1, -1]) {
+      for (let n = 1; n <= 12; n++) {
+        const t = side === 1 ? n / 12 : 1 - n / 12;
+        const edge = f.breadth * Math.pow(Math.sin(t * Math.PI), .75) * side;
+        ctx.lineTo(...featherPoint(f, t, edge));
+      }
     }
+    ctx.closePath();
+    ctx.fillStyle = paint;
+    ctx.fill();
+    ctx.strokeStyle = '#946d4e88';
+    ctx.lineWidth = .65;
+    ctx.stroke();
+    ctx.beginPath();
+    for (let i = 2; i <= 11; i++) {
+      const pt = featherPoint(f, i / 12, 0);
+      if (i === 2) ctx.moveTo(...pt); else ctx.lineTo(...pt);
+    }
+    ctx.strokeStyle = '#fff4d7a0';
+    ctx.stroke();
   }
-  ctx.closePath();
-  ctx.fillStyle = paint;
-  ctx.fill();
-  ctx.strokeStyle = '#946d4e88';
-  ctx.lineWidth = .65;
-  ctx.stroke();
-  ctx.beginPath();
-  for (let i = 2; i <= 11; i++) {
-    const pt = featherPoint(f, i / 12, 0);
-    if (i === 2) ctx.moveTo(...pt); else ctx.lineTo(...pt);
+
+  function paint() {
+    if (!ctx || !width || !height) return;
+    const glow = ctx.createRadialGradient(width / 2, height * .51, 1, width / 2, height * .51, width * .45);
+    glow.addColorStop(0, 'rgba(255,209,136,' + (.13 + reveal * .2) + ')');
+    glow.addColorStop(1, 'rgba(255,209,136,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
+    for (const star of sparks) {
+      const alpha = paused ? .4 : .4 + Math.sin(time * 2.1 + star.phase) * .26;
+      ctx.fillStyle = 'rgba(255,224,158,' + alpha + ')';
+      ctx.beginPath();
+      ctx.arc(width * (.08 + .84 * star.x), height * (.08 + .83 * star.y), star.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const center = project(0, -145, 0);
+    const scale = Math.min(width / 650, height / 470);
+    ctx.save();
+    ctx.shadowColor = '#ffd088';
+    ctx.shadowBlur = 15 + reveal * 12;
+    ctx.strokeStyle = '#ffdda1';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(...center, 61 * scale, 13 * scale, rotation.x * .1, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    for (const feather of feathers) drawFeather(feather);
+    const heart = project(0, 22, 60);
+    ctx.fillStyle = '#ffe5ac';
+    ctx.font = Math.max(15, 27 * scale) + 'px Georgia';
+    ctx.textAlign = 'center';
+    ctx.fillText('✦', ...heart);
   }
-  ctx.strokeStyle = '#fff4d7a0';
-  ctx.stroke();
+
+  paint();
 }
 
 function draw() {
-  if (!ctx || !width || !height) return;
+  if (!ctx) return;
   ctx.clearRect(0, 0, width, height);
-  const glow = ctx.createRadialGradient(width / 2, height * .51, 1, width / 2, height * .51, width * .45);
-  glow.addColorStop(0, 'rgba(255,209,136,' + (.13 + state.reveal * .2) + ')');
-  glow.addColorStop(1, 'rgba(255,209,136,0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, width, height);
-  for (const star of sparks) {
-    const alpha = state.paused ? .4 : .4 + Math.sin(time * 2.1 + star.phase) * .26;
-    ctx.fillStyle = 'rgba(255,224,158,' + alpha + ')';
-    ctx.beginPath();
-    ctx.arc(width * (.08 + .84 * star.x), height * (.08 + .83 * star.y), star.size, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  const center = project(0, -145, 0);
-  const scale = Math.min(width / 650, height / 470);
-  ctx.save();
-  ctx.shadowColor = '#ffd088';
-  ctx.shadowBlur = 15 + state.reveal * 12;
-  ctx.strokeStyle = '#ffdda1';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.ellipse(...center, 61 * scale, 13 * scale, rotation.x * .1, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
-
-  for (const feather of feathers) drawFeather(feather);
-  const heart = project(0, 22, 60);
-  ctx.fillStyle = '#ffe5ac';
-  ctx.font = Math.max(15, 27 * scale) + 'px Georgia';
-  ctx.textAlign = 'center';
-  ctx.fillText('✦', ...heart);
+  renderScene(ctx, width, height, rotation, state.reveal, state.paused);
 }
 
 function animate(now) {
@@ -287,18 +302,25 @@ el('save').addEventListener('click', () => {
   pen.strokeStyle = '#c9a66e';
   pen.lineWidth = 2;
   pen.strokeRect(35, 35, 930, 1090);
-  if (canvas.width && canvas.height) {
-    const ratio = Math.min(880 / canvas.width, 630 / canvas.height);
-    const w = canvas.width * ratio, h = canvas.height * ratio;
-    pen.drawImage(canvas, (1000 - w) / 2, 120 + (630 - h) / 2, w, h);
-  }
+  // Export a fully opened, front-facing scene even during the reveal.
+  pen.save();
+  pen.translate(60, 120);
+  renderScene(pen, 880, 630, { x: 0, y: 0 }, 1, true);
+  pen.restore();
   pen.fillStyle = '#f3ce89';
   pen.textAlign = 'center';
   pen.font = '32px Georgia';
   pen.fillText('✦ HOLIDAY HANDS ✦', 500, 115);
   pen.fillStyle = '#fff5de';
+  const greeting = 'Thank you, ' + state.name;
   pen.font = '76px Georgia';
-  pen.fillText('Thank you, ' + state.name, 500, 839, 860);
+  if (pen.measureText(greeting).width <= 860) {
+    pen.fillText(greeting, 500, 839);
+  } else {
+    pen.font = '44px Georgia';
+    pen.fillText('Thank you,', 500, 778);
+    pen.fillText(state.name, 500, 838, 860);
+  }
   pen.font = '29px system-ui';
   pen.fillText('Christmas Eve · Richmond Hill, Queens', 500, 904, 860);
   pen.fillText(state.shifts.join('  /  '), 500, 960, 860);
