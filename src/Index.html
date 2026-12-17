@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 16px; background: #f3f6f1; color: #1d2b20; font: 17px/1.5 system-ui, sans-serif; }
+    main { max-width: 480px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 12px; border: 1px solid #d9e2d6; }
+    h1 { font-size: 25px; line-height: 1.25; margin: 0 0 8px; }
+    p { margin: 0 0 20px; }
+    label { display: block; }
+    .field { margin-bottom: 18px; font-weight: 600; }
+    .field span { font-weight: 400; color: #56635a; }
+    input[type=tel] { width: 100%; margin-top: 6px; padding: 12px; font: inherit; border: 1px solid #8a978d; border-radius: 8px; }
+    fieldset { border: 0; padding: 0; margin: 0 0 20px; }
+    legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
+    .day { display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 8px; border: 1px solid #c5d0c4; border-radius: 8px; cursor: pointer; }
+    .day:has(input:checked) { background: #e5f2e4; border-color: #2c6e3a; }
+    .day input { width: 22px; height: 22px; accent-color: #2c6e3a; }
+    button { width: 100%; padding: 14px; font: inherit; font-weight: 600; color: #fff; background: #2c6e3a; border: 0; border-radius: 8px; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    :focus-visible { outline: 3px solid #e0a030; outline-offset: 2px; }
+    #error { color: #a32018; font-weight: 600; margin: 0 0 12px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <div id="bad" hidden>
+      <h1>This link isn't working</h1>
+      <p>Please open the link from your email again, or ask the food pantry team for a new one.</p>
+    </div>
+
+    <form id="form" hidden novalidate>
+      <h1 id="title"></h1>
+      <p id="hello"></p>
+      <label class="field">Phone number
+        <input type="tel" id="phone" autocomplete="tel" required>
+      </label>
+      <label class="field">Secondary phone number <span>(optional)</span>
+        <input type="tel" id="phone2" autocomplete="off">
+      </label>
+      <fieldset>
+        <legend>Which days can you volunteer? Choose as many as you like.</legend>
+        <div id="days"></div>
+      </fieldset>
+      <p id="error" role="alert" hidden></p>
+      <button id="send">Send my availability</button>
+    </form>
+
+    <div id="done" role="status" hidden>
+      <h1>Thank you!</h1>
+      <p id="doneText"></p>
+      <p>Plans changed? Open the link in your email and send it again. Your new answer replaces this one.</p>
+    </div>
+  </main>
+
+  <script>
+    const data = <?!= dataJson ?>;
+    const $ = function (id) { return document.getElementById(id); };
+
+    function showError(message) {
+      $('error').textContent = message;
+      $('error').hidden = false;
+      $('send').disabled = false;
+      $('send').textContent = 'Send my availability';
+    }
+
+    if (!data) {
+      $('bad').hidden = false;
+    } else {
+      $('title').textContent = data.eventName;
+      $('hello').textContent = 'Hi ' + data.volunteerName + ', thanks for offering to help.';
+      data.days.forEach(function (day) {
+        const label = document.createElement('label');
+        label.className = 'day';
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.value = day.iso;
+        label.append(box, day.label);
+        $('days').append(label);
+      });
+      $('form').hidden = false;
+    }
+
+    $('form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      $('error').hidden = true;
+      const days = Array.from(document.querySelectorAll('#days input:checked')).map(function (b) { return b.value; });
+      if (!$('phone').value.trim()) return showError('Please enter a phone number.');
+      if (!days.length) return showError('Please choose at least one day.');
+
+      $('send').disabled = true;
+      $('send').textContent = 'Sending…';
+      google.script.run
+        .withSuccessHandler(function (result) {
+          $('form').hidden = true;
+          $('doneText').textContent = 'You are down for ' + result.count + (result.count === 1 ? ' day.' : ' days.');
+          $('done').hidden = false;
+        })
+        .withFailureHandler(function (err) {
+          showError(String(err.message || 'Something went wrong. Please try again.').replace(/^Error:\s*/, ''));
+        })
+        .submitAvailability({
+          eventId: data.eventId,
+          volunteerId: data.volunteerId,
+          phone: $('phone').value,
+          phone2: $('phone2').value,
+          days: days
+        });
+    });
+  </script>
+</body>
+</html>
