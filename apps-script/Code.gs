@@ -1,9 +1,11 @@
 // Volunteer Angels: saves sign-ups from the Vercel page into this Google Sheet.
-// Paste into the Sheet: Extensions > Apps Script, then Deploy > New deployment > Web app.
+// Paste into Apps Script (any project), then Deploy > New deployment > Web app.
+// Writes to the team Sheet "food-pantry-app".
+const SHEET_ID = '1DGJtV13BfBGn6NoO01zQZ9PJl07iIAjLdn-9oSiuqNc';
 
 function doGet() {
   // Live gaps for the page: [{day, need, have}]
-  const rows = SpreadsheetApp.getActive().getSheetByName('Summary').getRange('A2:D6').getValues();
+  const rows = SpreadsheetApp.openById(SHEET_ID).getSheetByName('Summary').getRange('A2:D6').getValues();
   const out = rows.map((r, i) => ({ day: i + 1, need: Number(r[2]), have: Number(r[3]) }));
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -21,7 +23,7 @@ function doPost(e) {
     const skills = (d.skills || []).map(String).join(', ').slice(0, 200);
     if (!name || !email || !phone || !days.length) return json({ ok: false, error: 'missing fields' });
 
-    const ss = SpreadsheetApp.getActive();
+    const ss = SpreadsheetApp.openById(SHEET_ID);
     const vol = ss.getSheetByName('Volunteers');
     const avail = ss.getSheetByName('Availability');
     const log = ss.getSheetByName('Outreach Log');
