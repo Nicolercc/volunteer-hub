@@ -320,6 +320,44 @@ const form = el('form');
 const steps = Array.from(form.querySelectorAll('[data-step]'));
 let step = 0;
 let signup = null;
+const rosterKey = 'holidayHands.signups.v1';
+const sessionKey = 'holidayHands.currentSignupId';
+let saving = false;
+
+function readRoster() {
+  const roster = JSON.parse(localStorage.getItem(rosterKey) ?? '[]');
+  if (!Array.isArray(roster)) throw new Error('Invalid roster');
+  return roster;
+}
+
+function newId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)),
+    byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function writeSignup(record) {
+  const roster = readRoster();
+  const index = roster.findIndex(item => item.id === record.id);
+  if (index === -1) roster.push(record);
+  else roster[index] = record;
+  localStorage.setItem(rosterKey, JSON.stringify(roster));
+}
+
+function restoreSignup() {
+  try {
+    const id = sessionStorage.getItem(sessionKey);
+    if (!id) return;
+    const record = readRoster().find(item => item.id === id);
+    if (record && ['shifts', 'roles', 'languages'].every(key => Array.isArray(record[key]))) {
+      confirmSignup(record);
+      state.reveal = 1;
+    }
+  } catch {
+    // Storage access is checked again when the volunteer submits.
+  }
+}
+
 
 function clearError() {
   el('error').hidden = true;
@@ -394,9 +432,9 @@ const requiredFields = {
   languages: 'Choose at least one language.',
 };
 
-form.addEventListener('submit', event => {
+form.addEventListener('submit', async event => {
   event.preventDefault();
-  if (!dialog.open) return;
+  if (!dialog.open || saving) return;
   const data = new FormData(form);
   for (const [key, message] of Object.entries(requiredFields)) {
     const field = steps[step].querySelector('[name="' + key + '"]');
@@ -409,15 +447,45 @@ form.addEventListener('submit', event => {
     return;
   }
   if (step < 2) return showStep(step + 1);
-  confirmSignup({
+  const record = {
+    id: signup?.id ?? newId(),
     name: data.get('name').trim(),
     shifts: data.getAll('shifts'),
     roles: data.getAll('roles'),
     languages: data.getAll('languages'),
     canLift: data.get('lift') === 'yes',
     status: 'requested',
-  });
+  };
+  saving = true;
+  dialog.setAttribute('aria-busy', 'true');
+  const controls = dialog.querySelectorAll('input, button');
+  controls.forEach(control => { control.disabled = true; });
+  try {
+    if (navigator.locks) {
+      await navigator.locks.request(rosterKey, () => writeSignup(record));
+    } else {
+      writeSignup(record);
+    }
+    try {
+      sessionStorage.setItem(sessionKey, record.id);
+    } catch {
+      // The shared roster is saved even if this tab cannot remember the ID.
+    }
+    confirmSignup(record);
+  } catch {
+    el('error').textContent = 'Couldn’t save to the shared roster. Check browser storage and try again.';
+    el('error').hidden = false;
+  } finally {
+    controls.forEach(control => { control.disabled = false; });
+    saving = false;
+    dialog.removeAttribute('aria-busy');
+  }
 });
+
+dialog.addEventListener('cancel', event => {
+  if (saving) event.preventDefault();
+});
+restoreSignup();
 
 el('save').addEventListener('click', () => {
   const card = document.createElement('canvas');
