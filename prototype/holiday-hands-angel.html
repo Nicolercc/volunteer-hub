@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Holiday Hands · Christmas Eve</title>
+<style>
+:root{color-scheme:dark;--night:#101620;--ivory:#fff5de;--gold:#f3ce89;--muted:#decfb6;--hair:#74634d;--paper:#22242a}
+*{box-sizing:border-box}body{margin:0;background:var(--night);color:var(--ivory);font:16px/1.55 system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:4px}button:disabled{cursor:default}a{color:inherit}[hidden]{display:none!important}
+.site{width:min(1280px,100% - 40px);margin:auto}.bar{display:flex;justify-content:space-between;align-items:center;min-height:82px;border-bottom:1px solid #ae88524b;gap:12px}.brand{font:700 1.35rem Georgia,serif;letter-spacing:-.025em}.brand span,.date{color:var(--gold)}.date{font-size:.78rem;font-weight:700;letter-spacing:.07em;text-align:right}
+.hero{min-height:min(680px,79vh);display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.1fr);align-items:center;gap:clamp(10px,3vw,48px);padding:38px 0}.copy{position:relative;z-index:1}h1{font:400 clamp(3.3rem,7.7vw,7.2rem)/.9 Georgia,serif;letter-spacing:-.075em;margin:0;max-width:10ch}h1 em{font-weight:400;color:var(--gold)}.copy p{max-width:36ch;margin:22px 0;color:var(--muted)}.action,.plain{min-height:49px;border-radius:4px;padding:10px 17px;font-weight:750}.action{background:var(--gold);color:#17191e;border:1px solid var(--gold)}.action:hover{background:#ffe4ae}.plain{background:transparent;color:var(--ivory);border:1px solid var(--hair)}.plain:hover{background:#ffffff12}
+.art{position:relative;isolation:isolate;aspect-ratio:1/.96;min-width:0;display:grid;place-items:center}.art:before{content:'';position:absolute;inset:4% 11%;border:1px solid #bda16b59;border-radius:50% 50% 5px 5px / 38% 38% 5px 5px;background:radial-gradient(ellipse at 50% 55%,#73543d4a,transparent 65%),linear-gradient(155deg,#29222ea0,#0c1320 60%);box-shadow:0 0 65px #d7a35e12 inset;z-index:-2}.art:after{content:'';position:absolute;inset:7% 14%;border:1px solid #bda16b26;border-radius:50% 50% 0 0 / 38% 38% 0 0;z-index:-1}.art canvas{width:100%;height:100%;display:block;touch-action:pan-y}.art figure{margin:0;width:100%;height:100%}.motion{position:absolute;right:11%;bottom:0;background:#121925;color:var(--muted);border:1px solid var(--hair);padding:4px 9px;border-radius:4px;font-size:.8rem;min-height:36px}.star{position:absolute;left:49%;top:6%;color:var(--gold);font-size:1.2rem;pointer-events:none}
+footer{border-top:1px solid #ae88524b;padding:17px 0 24px;color:var(--muted);font-size:.85rem}
+dialog{width:min(510px,100% - 24px);max-height:calc(100dvh - 24px);background:#1b2029;color:var(--ivory);border:1px solid #ac8a59;padding:clamp(18px,5vw,32px);border-radius:12px;box-shadow:0 16px 70px #0009}dialog::backdrop{background:#070c15c9}dialog h2{font:400 clamp(2rem,6vw,3rem)/1.08 Georgia,serif;margin:0 0 4px}dialog p{margin:0 0 14px;color:var(--muted)}.close{float:right;background:transparent;color:var(--ivory);border:1px solid var(--hair);border-radius:50%;width:38px;height:38px;font-size:1.3rem}.name-label{display:grid;gap:5px;margin:15px 0}.name-label input{min-height:45px;background:#101620;color:var(--ivory);border:1px solid var(--hair);border-radius:5px;padding:8px 10px}fieldset{display:grid;gap:7px;margin:0 0 18px;padding:0;border:0}legend{font-weight:700;margin:0 0 6px}.choice{display:flex;align-items:center;gap:9px;min-height:46px;padding:7px 10px;border:1px solid var(--hair);border-radius:5px}.choice:has(:checked){background:#61513644;border-color:var(--gold)}.choice input{accent-color:var(--gold);width:18px;height:18px}.choice small{display:block;color:var(--muted)}.error{color:#ffb3a4!important}.confirmed{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:740px){.site{width:calc(100% - 32px)}.bar{min-height:62px}.hero{display:flex;flex-direction:column;align-items:stretch;padding:29px 0 24px;gap:16px}.art{order:-1;width:min(100%,435px);margin:auto;aspect-ratio:1/.76}.art:before{inset:0 10%}.art:after{inset:4% 13%}.star{top:1%}h1{font-size:clamp(3rem,15vw,4.75rem)}.copy p{margin:14px 0 18px}.motion{bottom:1%}}
+.copy,.art{min-width:0}
+#thanks{overflow-wrap:anywhere;font-size:clamp(2.75rem,6.3vw,6.2rem);line-height:1.04}
+.art figure{position:absolute;inset:0}
+.motion{min-height:44px}
+.close{width:44px;height:44px}
+@media(max-width:740px){
+  .hero{padding-top:16px}
+  .art{width:min(100%,45svh,435px)}
+  .motion{right:0;bottom:-10px}
+  .copy{padding-top:6px}
+  .date{font-size:.68rem}
+  .brand{font-size:1.12rem}
+  .action{width:100%}
+}
+
+dialog { overscroll-behavior:contain; overflow:auto; }
+dialog::backdrop { backdrop-filter:blur(8px); }
+dialog h2 { padding-right:46px; }
+#step { color:var(--gold); font-size:.85rem; letter-spacing:.08em; text-transform:uppercase; }
+#progress { display:flex; gap:6px; margin-bottom:20px; }
+#progress span { height:4px; border-radius:4px; background:var(--hair); flex:1; }
+#progress .current { background:var(--gold); }
+.name-label input { width:100%; min-width:0; }
+fieldset { min-width:0; }
+.options { display:flex; flex-wrap:wrap; gap:8px; }
+.options .choice { flex:1 1 42%; }
+.choice { cursor:pointer; line-height:1.3; min-height:49px; }
+.choice input { flex:none; margin:0; }
+.choice small { margin-top:3px; }
+.choice:focus-within { outline:2px solid var(--gold); outline-offset:2px; }
+.controls { display:flex; gap:10px; }
+.controls .action { width:auto; flex:1; }
+#review, #preferences { overflow-wrap:anywhere; font-size:.95rem; }
+#review { border-left:2px solid var(--gold); padding-left:12px; }
+#preferences { margin-top:-8px; }
+#title { max-width:100%; }
+#title em { display:block; }
+@media(max-width:360px) {
+  .options .choice { flex-basis:100%; }
+  .controls { flex-wrap:wrap-reverse; }
+  .controls button { min-width:100%; }
+}
+body {
+  background:radial-gradient(ellipse at 74% 32%,#243044 0,transparent 50%),
+    linear-gradient(165deg,#101620,#101928 55%,#100f19);
+  min-height:100svh;
+}
+.site { max-width:1160px; }
+.art:before { box-shadow:inset 0 0 56px #ebbd7717, 0 0 90px #cfa36e14; }
+.star { z-index:1; font-size:1.6rem; text-shadow:0 0 19px #ffca74; }
+.action { background:linear-gradient(115deg,#ffe6ad,#edc07a); box-shadow:0 6px 26px #ebb96d18; }
+#title em { text-shadow:0 0 50px #eeaa4929; }
+#invitation .event { color:var(--gold); font-size:.85rem; letter-spacing:.06em; margin:0 0 1.2rem; }
+@media(max-width:740px) {
+  .hero { min-height:0; }
+  #title { font-size:clamp(2.6rem,13.3vw,4.75rem); }
+  #invitation .event { margin-bottom:12px; }
+}
+</style>
+</head>
+<body><div class="site">
+<header class="bar"><div class="brand"><span aria-hidden="true">✦</span> Holiday Hands</div><div class="date">CHRISTMAS EVE · QUEENS</div></header>
+<main class="hero">
+  <section class="copy" aria-label="Christmas Eve volunteer sign-up">
+    <div id="invitation"><p class="event">Dec 24 · Richmond Hill, Queens</p><h1 id="title">Be someone’s <em>angel.</em></h1>
+    <p>Give three hours on Christmas Eve to help Queens neighbors bring a holiday meal home.</p>
+    <button id="open" class="action" type="button">Choose a volunteer shift <span aria-hidden="true">↗</span></button></div>
+    <div id="confirmation" hidden><h1 id="thanks" tabindex="-1"></h1>
+    <p id="receipt"></p><p id="preferences"></p>
+    <div class="confirmed"><button id="save" class="action" type="button">Save your angel card</button><button id="edit" class="plain" type="button">Change shifts</button></div>
+    <p id="save-status" role="status"></p></div>
+  </section>
+  <div class="art"><span class="star" aria-hidden="true">✧</span><figure aria-label="Gold and ivory angel wings beneath a halo"><canvas id="wings" aria-hidden="true"></canvas></figure><button id="motion" class="motion" type="button" aria-pressed="false">Pause motion</button></div>
+</main>
+<footer>Concept demo. Not affiliated with or endorsed by River Fund New York. Use a demo name.</footer></div>
+<dialog id="signup" aria-labelledby="signup-title">
+<button id="close" class="close" type="button" aria-label="Close sign-up">×</button>
+<p id="step"></p>
+<div id="progress" aria-hidden="true"><span></span><span></span><span></span></div>
+<h2 id="signup-title" tabindex="-1"></h2>
+<p>Thursday, December 24 · Richmond Hill, Queens</p>
+<form id="form" novalidate autocomplete="off">
+<section data-step="About you">
+  <label class="name-label">First name
+    <input name="name" maxlength="30" placeholder="Maria" required aria-describedby="demo">
+  </label>
+  <p id="demo">Use a fictional first name for this demo.</p>
+</section>
+<section data-step="When and how" hidden>
+<p>Pick one or more three-hour shifts and any roles you’d enjoy.</p>
+<fieldset aria-describedby="error"><legend>Which shifts can you do?</legend>
+<label class="choice"><input type="checkbox" name="shifts" value="8–11 AM"><span><strong>8–11 AM</strong><small>Unload and get ready</small></span></label>
+<label class="choice"><input type="checkbox" name="shifts" value="11 AM–2 PM"><span><strong>11 AM–2 PM</strong><small>Pack and distribute meals</small></span></label>
+<label class="choice"><input type="checkbox" name="shifts" value="2–5 PM"><span><strong>2–5 PM</strong><small>Help with final pickups</small></span></label>
+</fieldset>
+<fieldset><legend>What would you like to do?</legend>
+<div class="options">
+  <label class="choice"><input type="checkbox" name="roles" value="Unloading">Unloading</label>
+  <label class="choice"><input type="checkbox" name="roles" value="Packing">Packing</label>
+  <label class="choice"><input type="checkbox" name="roles" value="Distribution line">Distribution line</label>
+  <label class="choice"><input type="checkbox" name="roles" value="Check-in">Check-in</label>
+  <label class="choice"><input type="checkbox" name="roles" value="Interpreter">Interpreter</label>
+</div></fieldset>
+<fieldset>
+  <legend>Can you lift 25+ lbs?</legend>
+  <div class="options">
+    <label class="choice"><input type="radio" name="lift" value="yes">Yes, I can</label>
+    <label class="choice"><input type="radio" name="lift" value="no">No, not today</label>
+  </div>
+</fieldset>
+</section>
+<section data-step="Languages" hidden>
+<p>Choose all the languages you speak so we can help neighbors feel at home.</p>
+<fieldset><legend>Which languages do you speak?</legend>
+<div class="options">
+  <label class="choice"><input type="checkbox" name="languages" value="English">English</label>
+  <label class="choice"><input type="checkbox" name="languages" value="Spanish">Spanish</label>
+  <label class="choice"><input type="checkbox" name="languages" value="Bengali">Bengali</label>
+  <label class="choice"><input type="checkbox" name="languages" value="Punjabi">Punjabi</label>
+  <label class="choice"><input type="checkbox" name="languages" value="Hindi/Urdu">Hindi/Urdu</label>
+  <label class="choice"><input type="checkbox" name="languages" value="Other">Other</label>
+</div></fieldset>
+<p id="review"></p>
+</section>
+<p id="error" class="error" role="alert" hidden></p>
+<div class="controls">
+  <button class="plain" id="back" type="button">Back</button>
+  <button class="action" id="next" type="submit">Continue →</button>
+</div>
+</form></dialog>
+<script>
+const el = id => document.getElementById(id);
+const canvas = el('wings');
+const ctx = canvas.getContext('2d');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const pointer = { x: 0, y: 0 };
+const rotation = { x: 0, y: 0 };
+const state = { name: '', shifts: [], reveal: 0, paused: reduced.matches };
+let width = 0;
+let height = 0;
+let dpr = 1;
+let time = 0;
+let frame = 0;
+
+// Each feather is a curved silhouette in wing-local coordinates.
+const feathers = [];
+for (const side of [-1, 1]) {
+  for (let layer = 0; layer < 4; layer++) {
+    const count = 15 - layer;
+    const size = 1 - layer * .19;
+    for (let i = 0; i < count; i++) {
+      const t = i / (count - 1);
+      feathers.push({
+        side, layer, t,
+        rootX: 10 + (1 - t) * 105 * size,
+        rootY: 45 - (1 - t) * 105 * size,
+        tipX: 16 + (275 - t * 220 + 26 * Math.sin(t * Math.PI)) * size,
+        tipY: 45 + (-225 + 355 * Math.pow(t, .79)) * size,
+        breadth: (23 - 9 * t) * size,
+      });
+    }
+  }
+}
+const sparks = Array.from({length: 60}, (_, i) => ({
+  x: ((i * 173) % 997) / 997,
+  y: ((i * 293) % 991) / 991,
+  phase: i * .77,
+  size: .45 + (i % 5) * .3,
+}));
+
+function renderScene(ctx, width, height, rotation, reveal, paused) {
+  function project(x, y, z) {
+    const a = rotation.x;
+    const b = rotation.y;
+    const xr = x * Math.cos(a) + z * Math.sin(a);
+    const zr = z * Math.cos(a) - x * Math.sin(a);
+    const yr = y * Math.cos(b) - zr * Math.sin(b);
+    const depth = y * Math.sin(b) + zr * Math.cos(b);
+    const scale = Math.min(width / 650, height / 470) * 740 / (740 - depth);
+    return [width / 2 + xr * scale, height * .51 + yr * scale];
+  }
+
+  function featherPoint(f, along, offset) {
+    const t = along;
+    const bend = Math.sin(Math.PI * t);
+    const spread = .64 + .36 * reveal;
+    const flutter = paused ? 0 : Math.sin(time * 1.4 - t * .8) * .035;
+    const angle = (1 - reveal) * .46 * (1 - f.t) + flutter;
+    const u = f.rootX + (f.tipX - f.rootX) * t + bend * 17;
+    const v = f.rootY + (f.tipY - f.rootY) * t + bend * (37 - 51 * f.t) + offset;
+    const x = (u * Math.cos(angle) - v * Math.sin(angle)) * spread;
+    const y = u * Math.sin(angle) + v * Math.cos(angle);
+    const z = f.layer * 10 + 35 * bend - (1 - reveal) * u * .38;
+    return project(x * f.side, y, z);
+  }
+
+  function drawFeather(f) {
+    const start = featherPoint(f, 0, 0);
+    const tip = featherPoint(f, 1, 0);
+    const paint = ctx.createLinearGradient(...start, ...tip);
+    paint.addColorStop(0, ['#815438','#ab7641','#bf925b','#ebcc91'][f.layer]);
+    paint.addColorStop(.42, ['#dab47a','#f2d29b','#f4deaf','#fff1d0'][f.layer]);
+    paint.addColorStop(1, ['#ffedc2','#fff1d0','#fff4da','#fff9e7'][f.layer]);
+    ctx.beginPath();
+    ctx.moveTo(...start);
+    for (const side of [1, -1]) {
+      for (let n = 1; n <= 12; n++) {
+        const t = side === 1 ? n / 12 : 1 - n / 12;
+        const edge = f.breadth * Math.pow(Math.sin(t * Math.PI), .75) * side;
+        ctx.lineTo(...featherPoint(f, t, edge));
+      }
+    }
+    ctx.closePath();
+    ctx.fillStyle = paint;
+    ctx.fill();
+    ctx.strokeStyle = '#946d4e88';
+    ctx.lineWidth = .65;
+    ctx.stroke();
+    ctx.beginPath();
+    for (let i = 2; i <= 11; i++) {
+      const pt = featherPoint(f, i / 12, 0);
+      if (i === 2) ctx.moveTo(...pt); else ctx.lineTo(...pt);
+    }
+    ctx.strokeStyle = '#fff4d7a0';
+    ctx.stroke();
+  }
+
+  function paint() {
+    if (!ctx || !width || !height) return;
+    const glow = ctx.createRadialGradient(width / 2, height * .51, 1, width / 2, height * .51, width * .45);
+    glow.addColorStop(0, 'rgba(255,209,136,' + (.13 + reveal * .2) + ')');
+    glow.addColorStop(1, 'rgba(255,209,136,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
+    for (const star of sparks) {
+      const alpha = paused ? .4 : .4 + Math.sin(time * 2.1 + star.phase) * .26;
+      ctx.fillStyle = 'rgba(255,224,158,' + alpha + ')';
+      ctx.beginPath();
+      ctx.arc(width * (.08 + .84 * star.x), height * (.08 + .83 * star.y), star.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const center = project(0, -145, 0);
+    const scale = Math.min(width / 650, height / 470);
+    ctx.save();
+    ctx.shadowColor = '#ffd088';
+    ctx.shadowBlur = 15 + reveal * 12;
+    ctx.strokeStyle = '#ffdda1';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(...center, 61 * scale, 13 * scale, rotation.x * .1, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    for (const feather of feathers) drawFeather(feather);
+    const heart = project(0, 22, 60);
+    ctx.fillStyle = '#ffe5ac';
+    ctx.font = Math.max(15, 27 * scale) + 'px Georgia';
+    ctx.textAlign = 'center';
+    ctx.fillText('✦', ...heart);
+  }
+
+  paint();
+}
+
+let celebrationStart = null;
+
+function drawCelebration() {
+  if (celebrationStart === null || state.paused) return;
+  const elapsed = (performance.now() - celebrationStart) / 1000;
+  if (elapsed > 2.5) {
+    celebrationStart = null;
+    return;
+  }
+  const scale = Math.min(width, height);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.shadowColor = '#ffb749';
+  ctx.shadowBlur = 7;
+  for (const spark of sparks) {
+    const age = elapsed - spark.y * .38;
+    if (age < 0 || age > 2.1) continue;
+    const speed = scale * (.12 + .23 * spark.x);
+    const distance = speed * (1 - Math.exp(-age * 1.8));
+    const x = width / 2 + Math.cos(spark.phase) * distance;
+    const y = height * .55 + Math.sin(spark.phase) * distance - scale * age * (.21 - age * .08);
+    ctx.globalAlpha = Math.sin(Math.PI * age / 2.1);
+    ctx.fillStyle = spark.size > 1 ? '#ffd384' : '#ffb454';
+    ctx.beginPath();
+    ctx.arc(x, y, spark.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function draw() {
+  if (!ctx) return;
+  ctx.clearRect(0, 0, width, height);
+  renderScene(ctx, width, height, rotation, state.reveal, state.paused);
+  drawCelebration();
+}
+
+function animate(now) {
+  frame = 0;
+  time = now / 1000;
+  rotation.x += (pointer.x * .39 - rotation.x) * .075;
+  rotation.y += (pointer.y * .28 - rotation.y) * .075;
+  state.reveal += ((state.name ? 1 : 0) - state.reveal) * .045;
+  draw();
+  if (!state.paused) frame = requestAnimationFrame(animate);
+}
+
+function resize() {
+  if (!ctx) return;
+  const rect = canvas.getBoundingClientRect();
+  width = rect.width;
+  height = rect.height;
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw();
+}
+
+function motion(paused) {
+  state.paused = paused;
+  el('motion').textContent = paused ? 'Resume motion' : 'Pause motion';
+  el('motion').setAttribute('aria-pressed', String(paused));
+  if (paused) {
+    celebrationStart = null;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    rotation.x = rotation.y = 0;
+    state.reveal = state.name ? 1 : 0;
+    draw();
+  } else if (!frame && ctx) {
+    frame = requestAnimationFrame(animate);
+  }
+}
+
+canvas.addEventListener('pointermove', event => {
+  const r = canvas.getBoundingClientRect();
+  pointer.x = 2 * (event.clientX - r.left) / r.width - 1;
+  pointer.y = 2 * (event.clientY - r.top) / r.height - 1;
+});
+canvas.addEventListener('pointerleave', () => { pointer.x = pointer.y = 0; });
+reduced.addEventListener('change', event => motion(event.matches));
+new ResizeObserver(resize).observe(canvas);
+el('motion').addEventListener('click', () => motion(!state.paused));
+if (!ctx) el('motion').hidden = true;
+motion(state.paused);
+
+const dialog = el('signup');
+const form = el('form');
+const steps = Array.from(form.querySelectorAll('[data-step]'));
+let step = 0;
+let signup = null;
+const rosterKey = 'holidayHands.signups.v1';
+const sessionKey = 'holidayHands.currentSignupId';
+let saving = false;
+
+function readRoster() {
+  const roster = JSON.parse(localStorage.getItem(rosterKey) ?? '[]');
+  if (!Array.isArray(roster)) throw new Error('Invalid roster');
+  return roster;
+}
+
+function newId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)),
+    byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function writeSignup(record) {
+  const roster = readRoster();
+  const index = roster.findIndex(item => item.id === record.id);
+  if (index === -1) roster.push(record);
+  else roster[index] = record;
+  localStorage.setItem(rosterKey, JSON.stringify(roster));
+}
+
+function restoreSignup() {
+  try {
+    const id = sessionStorage.getItem(sessionKey);
+    if (!id) return;
+    const record = readRoster().find(item => item.id === id);
+    if (record && ['shifts', 'roles', 'languages'].every(key => Array.isArray(record[key]))) {
+      confirmSignup(record);
+      state.reveal = 1;
+    }
+  } catch {
+    // Storage access is checked again when the volunteer submits.
+  }
+}
+
+
+function clearError() {
+  el('error').hidden = true;
+  for (const input of form.querySelectorAll('[aria-invalid]')) {
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-errormessage');
+  }
+}
+
+function showStep(index) {
+  clearError();
+  step = index;
+  steps.forEach((section, i) => { section.hidden = i !== step; });
+  el('step').textContent = 'Step ' + (step + 1) + ' of 3';
+  Array.from(el('progress').children).forEach((bar, i) => {
+    bar.classList.toggle('current', i <= step);
+  });
+  el('signup-title').textContent = steps[step].dataset.step;
+  el('back').hidden = step === 0;
+  el('next').textContent = step === 2 ? 'Count me in ✦' : 'Continue →';
+  if (step === 2) {
+    const data = new FormData(form);
+    el('review').textContent = [data.get('name').trim(), data.getAll('shifts').join(', '),
+      data.getAll('roles').join(', '), data.get('lift') === 'yes' ? 'Can lift 25+ lbs' : 'No lifting'].join(' · ');
+  }
+  dialog.scrollTop = 0;
+  el('signup-title').focus({ preventScroll: true });
+}
+
+function openSignup() {
+  form.reset();
+  if (signup) {
+    form.elements.namedItem('name').value = signup.name;
+    for (const input of form.querySelectorAll('input[type=checkbox]')) {
+      input.checked = signup[input.name].includes(input.value);
+    }
+    form.elements.namedItem('lift').value = signup.canLift ? 'yes' : 'no';
+  }
+  dialog.showModal();
+  showStep(signup ? 1 : 0);
+}
+
+function confirmSignup(record) {
+  signup = record;
+  state.name = record.name;
+  state.shifts = record.shifts;
+  el('thanks').textContent = 'Thank you, ' + record.name + '.';
+  el('receipt').textContent = 'Christmas Eve · ' + record.shifts.join(', ') +
+    ' requested. Your demo sign-up is ready for coordinator review.';
+  el('preferences').textContent = [record.roles.join(', '), record.languages.join(', '),
+    record.canLift ? 'Can lift 25+ lbs' : 'No lifting'].join(' · ');
+  el('invitation').hidden = true;
+  el('confirmation').hidden = false;
+  el('save-status').textContent = '';
+  dialog.close();
+  el('thanks').focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+  if (state.paused) motion(true);
+}
+
+el('open').addEventListener('click', openSignup);
+el('edit').addEventListener('click', openSignup);
+el('close').addEventListener('click', () => dialog.close());
+el('back').addEventListener('click', () => showStep(step - 1));
+form.addEventListener('input', clearError);
+
+const requiredFields = {
+  name: 'Enter a fictional first name.',
+  shifts: 'Choose at least one shift.',
+  roles: 'Choose at least one role.',
+  lift: 'Choose yes or no for lifting.',
+  languages: 'Choose at least one language.',
+};
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!dialog.open || saving) return;
+  const data = new FormData(form);
+  for (const [key, message] of Object.entries(requiredFields)) {
+    const field = steps[step].querySelector('[name="' + key + '"]');
+    if (!field || data.get(key)?.trim()) continue;
+    el('error').textContent = message;
+    el('error').hidden = false;
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-errormessage', 'error');
+    field.focus();
+    return;
+  }
+  if (step < 2) return showStep(step + 1);
+  const record = {
+    id: signup?.id ?? newId(),
+    name: data.get('name').trim(),
+    shifts: data.getAll('shifts'),
+    roles: data.getAll('roles'),
+    languages: data.getAll('languages'),
+    canLift: data.get('lift') === 'yes',
+    status: 'requested',
+  };
+  saving = true;
+  dialog.setAttribute('aria-busy', 'true');
+  const controls = dialog.querySelectorAll('input, button');
+  controls.forEach(control => { control.disabled = true; });
+  try {
+    if (navigator.locks) {
+      await navigator.locks.request(rosterKey, () => writeSignup(record));
+    } else {
+      writeSignup(record);
+    }
+    try {
+      sessionStorage.setItem(sessionKey, record.id);
+    } catch {
+      // The shared roster is saved even if this tab cannot remember the ID.
+    }
+    if (!signup && !state.paused) celebrationStart = performance.now();
+    confirmSignup(record);
+  } catch {
+    el('error').textContent = 'Couldn’t save to the shared roster. Check browser storage and try again.';
+    el('error').hidden = false;
+  } finally {
+    controls.forEach(control => { control.disabled = false; });
+    saving = false;
+    dialog.removeAttribute('aria-busy');
+  }
+});
+
+dialog.addEventListener('cancel', event => {
+  if (saving) event.preventDefault();
+});
+restoreSignup();
+
+el('save').addEventListener('click', () => {
+  const card = document.createElement('canvas');
+  card.width = 1000;
+  card.height = 1160;
+  const pen = card.getContext('2d');
+  if (!pen) {
+    el('save-status').textContent = 'This browser couldn’t create the card.';
+    return;
+  }
+  pen.fillStyle = '#101620';
+  pen.fillRect(0, 0, 1000, 1160);
+  pen.strokeStyle = '#c9a66e';
+  pen.lineWidth = 2;
+  pen.strokeRect(35, 35, 930, 1090);
+  // Export a fully opened, front-facing scene even during the reveal.
+  pen.save();
+  pen.translate(60, 120);
+  renderScene(pen, 880, 630, { x: 0, y: 0 }, 1, true);
+  pen.restore();
+  pen.fillStyle = '#f3ce89';
+  pen.textAlign = 'center';
+  pen.font = '32px Georgia';
+  pen.fillText('✦ HOLIDAY HANDS ✦', 500, 115);
+  pen.fillStyle = '#fff5de';
+  const greeting = 'Thank you, ' + state.name;
+  pen.font = '76px Georgia';
+  if (pen.measureText(greeting).width <= 860) {
+    pen.fillText(greeting, 500, 839);
+  } else {
+    pen.font = '44px Georgia';
+    pen.fillText('Thank you,', 500, 778);
+    pen.fillText(state.name, 500, 838, 860);
+  }
+  pen.font = '29px system-ui';
+  pen.fillText('Christmas Eve · Richmond Hill, Queens', 500, 904, 860);
+  pen.fillText(state.shifts.join('  /  '), 500, 960, 860);
+  pen.font = '20px system-ui';
+  pen.fillText('Concept demo · Shift requested', 500, 1055);
+  const link = document.createElement('a');
+  link.href = card.toDataURL('image/png');
+  link.download = 'holiday-hands-angel-card.png';
+  link.click();
+  el('save-status').textContent = 'Your angel card is ready.';
+});
+</script>
+</body>
+</html>

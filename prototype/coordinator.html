@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holiday Hands · Coordinator</title>
+<style>
+:root{
+  --navy:#101620; --navy2:#161e2b; --navy3:#1d2737; --line:#2a3548;
+  --ivory:#FFF5DE; --muted:#b9b2a1; --gold:#F3CE89; --gold-d:#c9a35e;
+  --green:#1F4D3A; --green-l:#7fc3a1; --cran:#B23A48; --amber:#f0a83a; --amber-bg:rgba(240,168,58,.12);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--navy);color:var(--ivory);font:16px/1.55 var(--sans);min-height:100vh;
+  background-image:radial-gradient(ellipse at 80% -10%,rgba(243,206,137,.10),transparent 55%),
+  radial-gradient(1px 1px at 12% 18%,rgba(255,245,222,.5),transparent 60%),
+  radial-gradient(1px 1px at 72% 8%,rgba(255,245,222,.45),transparent 60%),
+  radial-gradient(1px 1px at 88% 30%,rgba(255,245,222,.35),transparent 60%),
+  radial-gradient(1px 1px at 33% 6%,rgba(255,245,222,.4),transparent 60%);
+  background-attachment:fixed}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.wrap{width:min(1180px,100% - 40px);margin:0 auto}
+header.top{border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;background:rgba(16,22,32,.92);backdrop-filter:blur(8px)}
+.bar{display:flex;align-items:center;gap:28px;min-height:68px}
+.brand{font:600 22px/1 var(--serif);letter-spacing:-.01em;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.brand .star{color:var(--gold)}
+nav.tabs{display:flex;gap:4px;flex:1}
+nav.tabs button{background:none;border:0;padding:10px 14px;border-radius:999px;color:var(--muted);font-weight:600;font-size:15px;white-space:nowrap}
+@media(max-width:900px){.sync{display:none}.bar{gap:14px}nav.tabs{overflow-x:auto}nav.tabs button{padding:8px 11px;font-size:14px}}
+@media(max-width:520px){.brand{font-size:18px}}
+nav.tabs button[aria-selected=true]{color:var(--navy);background:var(--gold)}
+nav.tabs button:disabled{opacity:.4;cursor:not-allowed}
+.sync{font-size:13px;color:var(--muted);white-space:nowrap}
+.sync b{color:var(--green-l);font-weight:600}
+main{padding:44px 0 80px}
+.eyebrow{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:700}
+h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(36px,5vw,58px);line-height:1.04;margin:10px 0 10px}
+h1 em{color:var(--gold);font-style:italic}
+h2{font-size:30px;line-height:1.15}
+h3{font-size:21px}
+.lede{color:var(--muted);font-size:17px;max-width:640px;margin:0}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.card{background:var(--navy2);border:1px solid var(--line);border-radius:18px;padding:24px}
+.btn{border:1px solid var(--gold);background:var(--gold);color:var(--navy);border-radius:999px;padding:12px 22px;font-weight:700;font-size:15px}
+.btn:hover{background:#f7dba6}
+.btn.ghost{background:transparent;color:var(--gold)}
+.btn.ghost:hover{background:rgba(243,206,137,.08)}
+.btn.small{padding:7px 14px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.green{background:var(--green);border-color:#2f6b52;color:var(--ivory)}
+.hide{display:none!important}
+section.view{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* dashboard */
+.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:end;margin-bottom:34px}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+.cover{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+@media(max-width:720px){.cover{grid-template-columns:1fr}}
+.shiftcard{padding:20px}
+.shiftcard .t{font-weight:700;color:var(--gold);font-size:14px;letter-spacing:.06em}
+.shiftcard .n{font:500 44px/1 var(--serif);margin:10px 0 4px}
+.shiftcard .s{color:var(--muted);font-size:14px}
+.meter{height:6px;border-radius:9px;background:var(--navy3);margin-top:14px;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-d),var(--gold))}
+.flag{margin-top:10px;font-size:13px;color:var(--amber);font-weight:600}
+.flag.ok{color:var(--green-l)}
+.needs{border-left:3px solid var(--amber);background:var(--amber-bg);padding:14px 18px;border-radius:10px;margin:0 0 34px;font-size:15px}
+.needs b{color:var(--amber)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}
+.search{flex:1;min-width:220px;background:var(--navy3);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.search::placeholder{color:#7d8698}
+select.f{background:var(--navy3);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:7px 13px;font-size:14px;color:var(--muted)}
+.chip[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:rgba(243,206,137,.08)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:14px 12px;border-bottom:1px solid rgba(42,53,72,.6);vertical-align:top}
+td .nm{font-weight:600}
+td .sub{color:#8f97a6;font-size:13px}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:12px;margin:2px 4px 2px 0;color:#d7cfbd}
+.tag.lift{border-color:#2f6b52;color:var(--green-l)}
+.tag.web{border-color:var(--cran);color:#f0a5ae;background:rgba(178,58,72,.12)}
+.tag.amber{border-color:var(--amber);color:var(--amber)}
+.tablewrap{overflow-x:auto}
+.count{color:var(--muted);font-size:14px;margin-top:12px}
+.empty{color:var(--muted);padding:26px 12px;text-align:center}
+
+/* agent */
+.agent{display:grid;grid-template-columns:290px 1fr;gap:22px;align-items:start}
+@media(max-width:1100px){.agent{grid-template-columns:1fr}}
+textarea.ask{width:100%;min-height:150px;resize:vertical;background:var(--navy3);border:1px solid var(--line);border-radius:14px;padding:14px;line-height:1.5}
+label.l{display:block;font-weight:600;margin:16px 0 8px}
+.understood{margin-top:18px}
+.understood .u{border-top:1px solid var(--line);padding:12px 0}
+.understood .u b{color:var(--gold);font-weight:700;font-size:14px}
+.note{color:var(--muted);font-size:13px;margin-top:14px}
+.steps{list-style:none;padding:0;margin:0}
+.steps li{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);color:var(--muted)}
+.steps li .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;flex:none}
+.steps li.run{color:var(--ivory)}
+.steps li.run .dot{border-color:var(--gold);border-top-color:transparent;animation:spin .8s linear infinite}
+.steps li.done{color:var(--ivory)}
+.steps li.done .dot{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.summary{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:820px){.cols{grid-template-columns:1fr}}
+.col{background:var(--navy2);border:1px solid var(--line);border-radius:18px;padding:18px}
+.col.short{border-color:rgba(240,168,58,.55)}
+.col h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.col h3 small{font:600 13px var(--sans);color:var(--green-l)}
+.col.short h3 small{color:var(--amber)}
+.reqs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.req{font-size:12px;border-radius:999px;padding:3px 10px;border:1px solid #2f6b52;color:var(--green-l)}
+.req.miss{border-color:var(--amber);color:var(--amber);background:var(--amber-bg)}
+.slot{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--navy3)}
+.slot .role{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.slot .who{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:3px 0 4px}
+.slot .who b{font-family:var(--serif);font-size:18px;font-weight:500}
+.slot .why{font-size:13px;color:var(--muted);margin-top:4px}
+.slot.open{border-style:dashed;border-color:var(--amber);background:var(--amber-bg)}
+.slot.open .role{color:var(--amber)}
+.swapbtn{background:none;border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12px;color:var(--gold)}
+.swapbtn:hover{border-color:var(--gold)}
+.swappick{margin-top:8px;width:100%;background:var(--navy);border:1px solid var(--gold);border-radius:10px;padding:8px}
+.gap{border:1px solid var(--amber);background:var(--amber-bg);border-radius:12px;padding:12px;margin-bottom:10px;font-size:14px}
+.gap b{color:var(--amber)}
+.backups{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;font-size:14px}
+.backups .h{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}
+.backups div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;color:#d7cfbd}
+.backups span{color:#8f97a6;font-size:12px}
+.approve{margin-top:22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.banner{border:1px solid #2f6b52;background:rgba(31,77,58,.35);border-radius:16px;padding:20px 24px;margin-bottom:24px;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.banner h2{font-size:26px}
+
+/* messages */
+.msgs{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:860px){.msgs{grid-template-columns:1fr}}
+.msg{background:var(--navy2);border:1px solid var(--line);border-radius:16px;padding:18px}
+.msg .to{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.msg .to b{font-family:var(--serif);font-size:19px;font-weight:500}
+.msg .to span{font-size:13px;color:var(--gold)}
+.msg p{background:var(--navy3);border-radius:12px;padding:12px 14px;font-size:14px;color:#e9e1cd;white-space:pre-wrap;margin:12px 0}
+.msg .st{font-size:13px;color:var(--green-l);font-weight:600}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ivory);color:var(--navy);padding:12px 18px;border-radius:999px;font-weight:600;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:50}
+footer{border-top:1px solid var(--line);color:#8f97a6;font-size:13px;padding:22px 0 34px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <div class="brand"><span class="star">✦</span> Holiday Hands</div>
+    <nav class="tabs" role="tablist" aria-label="Coordinator">
+      <button role="tab" data-view="signups" aria-selected="true">Sign-ups</button>
+      <button role="tab" data-view="schedule" aria-selected="false">Schedule</button>
+      <button role="tab" data-view="messages" aria-selected="false">Messages</button>
+    </nav>
+    <div class="sync" id="sync"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- SIGN-UPS -->
+  <section class="view" id="view-signups">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Coordinator view · Thursday, Dec 24</div>
+        <h1>Christmas Eve <em>Food Distribution</em></h1>
+        <p class="lede" id="heroLede"></p>
+      </div>
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn" id="goAgent">✦ Fill my schedule</button>
+      </div>
+    </div>
+    <div class="cover" id="cover"></div>
+    <div class="needs" id="needs"></div>
+
+    <div class="card">
+      <div class="row between">
+        <h2>Neighbors who signed up</h2>
+        <button class="btn ghost small" id="demoSignup" title="Adds one fictional sign-up to the shared localStorage record, as the volunteer page would">+ Add a demo web sign-up</button>
+      </div>
+      <div class="filters">
+        <input class="search" id="q" type="search" placeholder="Search names, languages, roles" aria-label="Search neighbors">
+        <div class="row" id="shiftChips" role="group" aria-label="Shift"></div>
+        <select class="f" id="roleF" aria-label="Role"></select>
+        <select class="f" id="langF" aria-label="Language"></select>
+        <button class="chip" id="liftF" aria-pressed="false">Can lift</button>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Name</th><th>Shifts</th><th>Roles</th><th>Languages</th><th>Can lift</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="count" id="count"></div>
+    </div>
+  </section>
+
+  <!-- SCHEDULE / AGENT -->
+  <section class="view hide" id="view-schedule">
+    <div class="banner hide" id="approvedBanner">
+      <div><div class="eyebrow">Approved</div><h2 id="approvedText"></h2></div>
+      <div class="row"><button class="btn ghost small" id="reopen">Edit schedule</button><button class="btn" id="toMessages">Write confirmations →</button></div>
+    </div>
+    <div class="agent">
+      <div class="card">
+        <div class="eyebrow">Volunteer Agent</div>
+        <h2 style="margin-top:8px">Fill my schedule</h2>
+        <p class="lede" style="font-size:15px;margin-top:6px">Say what you need. The agent suggests who fits. You make the final call.</p>
+        <label class="l" for="ask">What do you need?</label>
+        <textarea class="ask" id="ask">Schedule Christmas Eve for me. I need 10 volunteers from 8–11 AM, 8 from 11–2 PM and 6 from 2–5 PM. Prioritize lifting requirements and language coverage.</textarea>
+        <div class="row" style="margin-top:14px"><button class="btn" id="run">✦ Suggest a schedule</button></div>
+        <div class="understood hide" id="understood"></div>
+        <p class="note">Suggestions only use what neighbors told us on the sign-up form. Nothing is sent until you approve.</p>
+      </div>
+      <div>
+        <div class="card" id="thinking">
+          <div class="eyebrow">Agent</div>
+          <h3 style="margin:8px 0 10px" id="thinkTitle">Ready when you are</h3>
+          <ul class="steps" id="steps"></ul>
+        </div>
+        <div class="hide" id="result">
+          <div class="summary" id="summary"></div>
+          <div class="cols" id="cols"></div>
+          <div class="approve">
+            <p class="note" style="margin:0">This is a suggestion. Swap anyone you like. You have the final say.</p>
+            <button class="btn green" id="approve">Approve schedule</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MESSAGES -->
+  <section class="view hide" id="view-messages">
+    <div class="row between" style="margin-bottom:22px;align-items:end">
+      <div><div class="eyebrow">Confirmations</div><h1 style="font-size:44px">Thank your <em>angels</em></h1>
+        <p class="lede">A personal note for everyone on the approved schedule. Sending is simulated in this demo: nothing leaves this page.</p></div>
+      <button class="btn" id="sendAll">Send all (simulated)</button>
+    </div>
+    <div class="msgs" id="msgs"></div>
+  </section>
+</main>
+
+<footer><div class="wrap">Concept demo. Not affiliated with or endorsed by River Fund New York. All volunteers are fictional or entered locally on this device.</div></footer>
+<div class="toast hide" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const SIGNUPS_KEY = "holidayHands.signups.v1";
+const SCHEDULE_KEY = "holidayHands.schedule.v1";
+const SHIFTS = [
+  { id:"A", label:"8–11 AM", short:"8–11" },
+  { id:"B", label:"11 AM–2 PM", short:"11–2" },
+  { id:"C", label:"2–5 PM", short:"2–5" },
+];
+const ROLES = ["Unloading","Packing","Distribution line","Check-in","Interpreter"];
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Fictional neighbors. Earlier signedUpAt = signed up first.
+const F = (id,name,area,day,shifts,roles,languages,canLift) =>
+  ({ id, name, area, signedUpAt:`2026-12-${String(day).padStart(2,"0")}T1${id.length%10}:00:00`, shifts, roles, languages, canLift, source:"fixture" });
+const FIXTURES = [
+  F("f01","Maria Hernández","Queens",8,["A"],["Unloading","Packing"],["English","Spanish"],true),
+  F("f02","Rahim Uddin","Queens",8,["A","B"],["Unloading","Interpreter"],["English","Bengali"],true),
+  F("f03","Gurpreet Singh","Queens",8,["A"],["Unloading"],["English","Punjabi"],true),
+  F("f04","Grace Chen","Brooklyn",9,["B"],["Check-in"],["English"],false),
+  F("f05","Luis Ortega","Queens",9,["A","C"],["Packing","Distribution line"],["Spanish","English"],true),
+  F("f06","Ayesha Khan","Queens",9,["B"],["Interpreter","Check-in"],["Hindi/Urdu","Punjabi","English"],false),
+  F("f07","Daniel O’Brien","Queens",10,["A"],["Unloading","Distribution line"],["English"],true),
+  F("f08","Farhana Akter","Queens",10,["A"],["Packing","Interpreter"],["Bengali","English"],false),
+  F("f09","Rosa Delgado","Queens",10,["A","B"],["Distribution line","Check-in"],["Spanish"],false),
+  F("f10","Kwame Mensah","Queens",10,["C"],["Unloading","Packing"],["English"],true),
+  F("f11","Mei Lin","Queens",11,["A"],["Packing"],["English","Mandarin"],false),
+  F("f12","Joseph Abraham","Queens",11,["A"],["Packing"],["English"],false),
+  F("f13","Sunita Patel","Queens",11,["A"],["Distribution line"],["Hindi/Urdu","English"],false),
+  F("f14","Jamal Wright","Queens",11,["A"],["Distribution line"],["English"],false),
+  F("f15","Tom Rizzo","Queens",12,["A"],["Check-in"],["English"],false),
+  F("f16","Kevin Murphy","Queens",12,["B"],["Unloading"],["English"],true),
+  F("f17","Harpreet Kaur","Queens",12,["B"],["Distribution line"],["Punjabi","English"],false),
+  F("f18","Omar Haddad","Queens",12,["B"],["Packing"],["English","Arabic"],false),
+  F("f19","Lena Brooks","Manhattan",13,["B"],["Packing"],["English"],false),
+  F("f20","Elena Popescu","Queens",13,["C"],["Unloading"],["English"],true),
+  F("f21","Sofia Reyes","Queens",13,["C"],["Distribution line"],["Spanish","English"],false),
+  F("f22","Marcus Lee","Queens",13,["C"],["Packing"],["English"],false),
+  F("f23","Anthony Russo","Queens",14,["C"],["Check-in"],["English"],false),
+  F("f24","Victor Santos","Queens",14,["B"],["Unloading"],["Spanish","English"],true),
+  F("f25","Jasleen Gill","Queens",14,["B"],["Interpreter"],["Punjabi","English"],false),
+  F("f26","Carol Nguyen","Queens",14,["B","C"],["Packing"],["English","Vietnamese"],false),
+  F("f27","Ben Cohen","Queens",15,["C"],["Unloading"],["English"],true),
+  F("f28","Maya Ortiz","Queens",15,["C"],["Check-in"],["Spanish","English"],false),
+  F("f29","Sam Okafor","Queens",15,["C"],["Packing"],["English"],false),
+  F("f30","Nadia Rahman","Queens",15,["A"],["Unloading"],["Bengali","English"],true),
+  F("f31","Ana Lucía Ramos","Queens",15,["A"],["Packing"],["Spanish","English"],false),
+  F("f32","Priya Sharma","Queens",16,["A"],["Check-in"],["English"],false),
+];
+// Fictional people for the "demo web sign-up" button.
+const DEMO_POOL = [
+  { name:"Imran Qureshi", shifts:["2–5 PM"], roles:["Interpreter"], languages:["English","Hindi/Urdu"], canLift:true },
+  { name:"Dolores Vega", shifts:["8–11 AM","11 AM–2 PM"], roles:["Packing"], languages:["English","Spanish"], canLift:true },
+  { name:"Tenzin Dorje", shifts:["11 AM–2 PM"], roles:["Unloading"], languages:["English","Other"], canLift:true },
+];
+
+// ---------- helpers ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const shiftOf = id => SHIFTS.find(s => s.id === id);
+function normShift(label){
+  const m = String(label).match(/(\d{1,2})/);
+  if (!m) return null;
+  return { "8":"A", "11":"B", "2":"C", "14":"C" }[String(+m[1])] || null;
+}
+const asArr = v => Array.isArray(v) ? v.filter(x => typeof x === "string" && x.trim()).map(x => x.trim()) : [];
+function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.remove("hide"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.add("hide"),2600); }
+const fmtDay = iso => { const d=new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("en-US",{month:"short",day:"numeric"}); };
+const firstName = n => String(n).split(" ")[0];
+
+// ---------- data ----------
+let people = [];       // merged, sorted first-come-first-served
+let webCount = 0;
+let lastSync = new Date();
+
+function readLocal(){
+  try { const v = JSON.parse(localStorage.getItem(SIGNUPS_KEY) || "[]"); return Array.isArray(v) ? v : []; }
+  catch { return []; }
+}
+function loadPeople(){
+  const local = readLocal();
+  const base = Date.now();
+  const web = local.map((r,i) => {
+    if (!r || typeof r !== "object" || !String(r.name||"").trim()) return null;
+    if (["withdrawn","cancelled","canceled"].includes(String(r.status||"").toLowerCase())) return null;
+    const shifts = [...new Set(asArr(r.shifts).map(normShift).filter(Boolean))];
+    if (!shifts.length) return null;
+    // Web sign-ups come after the fixtures, in the order the volunteer page stored them.
+    return {
+      id: String(r.id || `web-${i}`), name: String(r.name).trim().slice(0,60), area: "Signed up on the web",
+      signedUpAt: new Date(base + i).toISOString(),
+      shifts, roles: asArr(r.roles), languages: asArr(r.languages).length ? asArr(r.languages) : ["English"],
+      canLift: r.canLift === true, status: r.status || "requested", source:"web", order: 1000 + i,
+    };
+  }).filter(Boolean);
+  const webIds = new Set(web.map(p => p.id));
+  const merged = [...FIXTURES.filter(p => !webIds.has(p.id)).map((p,i)=>({...p, order:i})), ...web];
+  merged.sort((a,b) => (a.signedUpAt < b.signedUpAt ? -1 : a.signedUpAt > b.signedUpAt ? 1 : a.order - b.order));
+  merged.forEach((p,i) => p.rank = i);
+  const prevWeb = webCount;
+  people = merged; webCount = web.length; lastSync = new Date();
+  return webCount - prevWeb;
+}
+const byId = id => people.find(p => p.id === id);
+
+// ---------- needs from request ----------
+const DEFAULT_REQS = {
+  A: [{ key:"lift", label:"Lifters", n:3 }, { key:"lang:Spanish", label:"Spanish", n:2 }, { key:"lang:Bengali", label:"Bengali", n:1 }],
+  B: [{ key:"lift", label:"Lifters", n:2 }, { key:"lang:Punjabi", label:"Punjabi", n:1 }],
+  C: [{ key:"lift", label:"Lifters", n:2 }, { key:"lang:Hindi/Urdu", label:"Hindi/Urdu interpreter", n:1 }],
+};
+function parseRequest(text){
+  const counts = { A:10, B:8, C:6 };
+  const re = /(\d+)\s*(?:volunteers?|people|neighbors)?\s*(?:from|for|at)\s*(\d{1,2})/gi;
+  let m; while ((m = re.exec(text))) { const s = normShift(m[2]); if (s) counts[s] = Math.min(40, +m[1]); }
+  const wantLift = /lift/i.test(text), wantLang = /language|interpret|speak/i.test(text);
+  const plan = {};
+  for (const s of SHIFTS){
+    plan[s.id] = { count: counts[s.id],
+      reqs: DEFAULT_REQS[s.id].filter(r => (r.key === "lift" ? wantLift : wantLang)).map(r => ({...r, n: Math.min(r.n, counts[s.id])})) };
+  }
+  return plan;
+}
+const meets = (p, key) => key === "lift" ? p.canLift : p.languages.includes(key.slice(5));
+
+// ---------- the agent ----------
+let plan = null;      // {A:{count,reqs}}
+let sched = null;     // {A:[{pid|null, role, why}]}
+let approved = false;
+let sent = {};
+
+function reasonFor(p, sid, because){
+  const bits = [`Available ${shiftOf(sid).short}`];
+  if (p.canLift) bits.push("can lift");
+  const langs = p.languages.filter(l => l !== "English");
+  if (langs.length) bits.push(`speaks ${langs.join(" & ")}`);
+  if (because === "fill" && p.roles[0]) bits.push(`asked for ${p.roles[0].toLowerCase()}`);
+  let s = bits.join(", ");
+  if (p.source === "web") s += " · new web sign-up";
+  return s;
+}
+function roleFor(p, because){
+  if (because === "lift") return "Unloading";
+  if (because && because.startsWith("lang:")) return "Interpreter";
+  return p.roles.find(r => ROLES.includes(r)) || p.roles[0] || "Any role";
+}
+function buildSchedule(){
+  const used = new Set(), out = { A:[], B:[], C:[] };
+  // Flexibility: people free for fewer shifts go first; ties go to whoever signed up first.
+  const order = (cands) => cands.sort((a,b) => a.shifts.length - b.shifts.length || a.rank - b.rank);
+  const free = (sid) => people.filter(p => p.shifts.includes(sid) && !used.has(p.id));
+  const add = (p, sid, because) => { used.add(p.id); out[sid].push({ pid:p.id, role:roleFor(p,because), why:reasonFor(p,sid,because) }); };
+  // 1) requirements, scarcest first
+  const reqs = [];
+  for (const s of SHIFTS) for (const r of plan[s.id].reqs) reqs.push({ sid:s.id, ...r, supply: people.filter(p => p.shifts.includes(s.id) && meets(p,r.key)).length / r.n });
+  reqs.sort((a,b) => a.supply - b.supply);
+  for (const r of reqs){
+    const have = out[r.sid].filter(x => meets(byId(x.pid), r.key)).length;
+    let room = plan[r.sid].count - out[r.sid].length;
+    for (const p of order(free(r.sid).filter(p => meets(p, r.key))).slice(0, Math.max(0, Math.min(r.n - have, room)))) add(p, r.sid, r.key);
+  }
+  // 2) headcount, tightest shift first
+  const tight = [...SHIFTS].sort((a,b) => (free(a.id).length - (plan[a.id].count - out[a.id].length)) - (free(b.id).length - (plan[b.id].count - out[b.id].length)));
+  for (const s of tight){
+    for (const p of order(free(s.id)).slice(0, Math.max(0, plan[s.id].count - out[s.id].length))) add(p, s.id, "fill");
+    while (out[s.id].length < plan[s.id].count) out[s.id].push({ pid:null, role:"Open spot", why:"" });
+  }
+  // role order for display
+  const ro = r => { const i = ROLES.indexOf(r); return i < 0 ? 99 : i; };
+  for (const s of SHIFTS) out[s.id].sort((a,b) => (a.pid ? 0 : 1) - (b.pid ? 0 : 1) || ro(a.role) - ro(b.role));
+  return out;
+}
+const assignedIds = () => new Set(SHIFTS.flatMap(s => sched[s.id].map(x => x.pid).filter(Boolean)));
+function coverage(sid){
+  const ppl = sched[sid].filter(x => x.pid).map(x => byId(x.pid)).filter(Boolean);
+  const reqs = plan[sid].reqs.map(r => ({ ...r, have: ppl.filter(p => meets(p, r.key)).length }));
+  return { filled: ppl.length, need: plan[sid].count, reqs };
+}
+function candidatesFor(sid){
+  const taken = assignedIds();
+  return people.filter(p => p.shifts.includes(sid) && !taken.has(p.id)).sort((a,b) => a.rank - b.rank);
+}
+const describe = p => [p.canLift ? "Lifts" : null, ...p.languages.filter(l => l !== "English")].filter(Boolean).join(" · ") || "Any role";
+
+// ---------- render: sign-ups ----------
+const fState = { q:"", shift:"all", role:"", lang:"", lift:false };
+function renderSignups(){
+  $("#sync").innerHTML = `<b>●</b> ${people.length} sign-ups · ${webCount} from the web form · synced ${lastSync.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}`;
+  $("#heroLede").textContent = `Richmond Hill, Queens · Thursday, Dec 24 · ${people.length} neighbors signed up. Three shifts, one evening of holiday meals.`;
+  const need = plan || parseRequest($("#ask").value);
+  $("#cover").innerHTML = SHIFTS.map(s => {
+    const n = people.filter(p => p.shifts.includes(s.id)).length, want = need[s.id].count;
+    const gaps = need[s.id].reqs.filter(r => people.filter(p => p.shifts.includes(s.id) && meets(p, r.key)).length < r.n);
+    return `<div class="card shiftcard"><div class="t">${s.label}</div><div class="n">${n}</div>
+      <div class="s">signed up · need ${want}</div><div class="meter"><i style="width:${Math.min(100, n / want * 100)}%"></i></div>
+      ${gaps.length ? gaps.map(g => `<div class="flag">No ${esc(g.label.replace(" interpreter",""))} speaker free yet</div>`).join("") : `<div class="flag ok">Requirements can be covered</div>`}</div>`;
+  }).join("");
+  const outstanding = [];
+  for (const s of SHIFTS){
+    const n = people.filter(p => p.shifts.includes(s.id)).length;
+    if (n < need[s.id].count) outstanding.push(`${need[s.id].count - n} more people for ${s.label}`);
+    for (const r of need[s.id].reqs){ const have = people.filter(p => p.shifts.includes(s.id) && meets(p, r.key)).length; if (have < r.n) outstanding.push(`${r.n - have} ${r.key === "lift" ? "more lifters" : r.label + (/interpreter/.test(r.label) ? "" : " speaker")} for ${s.label}`); }
+  }
+  $("#needs").innerHTML = outstanding.length ? `<b>Outstanding staffing needs:</b> ${outstanding.map(esc).join(" · ")}` : `<b style="color:var(--green-l)">Every shift can be covered.</b> Use Fill my schedule to make assignments.`;
+  $("#needs").style.borderColor = outstanding.length ? "" : "var(--green-l)";
+  $("#needs").style.background = outstanding.length ? "" : "rgba(31,77,58,.25)";
+
+  const q = fState.q.toLowerCase();
+  const list = people.filter(p =>
+    (fState.shift === "all" || p.shifts.includes(fState.shift)) &&
+    (!fState.role || p.roles.includes(fState.role)) &&
+    (!fState.lang || p.languages.includes(fState.lang)) &&
+    (!fState.lift || p.canLift) &&
+    (!q || [p.name, p.area, ...p.roles, ...p.languages].join(" ").toLowerCase().includes(q)));
+  $("#rows").innerHTML = list.length ? list.map(p => `<tr>
+      <td><div class="nm">${esc(p.name)} ${p.source === "web" ? '<span class="tag web">New · web</span>' : ""}</div><div class="sub">${esc(p.area)} · ${esc(fmtDay(p.signedUpAt))}</div></td>
+      <td>${p.shifts.map(id => `<span class="tag">${shiftOf(id).label}</span>`).join("")}</td>
+      <td>${p.roles.map(r => `<span class="tag">${esc(r)}</span>`).join("") || '<span class="sub">Any</span>'}</td>
+      <td>${p.languages.map(l => `<span class="tag">${esc(l)}</span>`).join("")}</td>
+      <td>${p.canLift ? '<span class="tag lift">Yes</span>' : '<span class="sub">No</span>'}</td></tr>`).join("")
+    : `<tr><td colspan="5" class="empty">No neighbors match these filters.</td></tr>`;
+  $("#count").textContent = `Showing ${list.length} of ${people.length} neighbors`;
+}
+function setupFilters(){
+  $("#shiftChips").innerHTML = [{id:"all",label:"All"}, ...SHIFTS].map(s => `<button class="chip" data-shift="${s.id}" aria-pressed="${s.id === "all"}">${s.label}</button>`).join("");
+  $("#shiftChips").addEventListener("click", e => { const b = e.target.closest("[data-shift]"); if (!b) return;
+    fState.shift = b.dataset.shift; document.querySelectorAll("[data-shift]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderSignups(); });
+  $("#q").addEventListener("input", e => { fState.q = e.target.value; renderSignups(); });
+  $("#roleF").addEventListener("change", e => { fState.role = e.target.value; renderSignups(); });
+  $("#langF").addEventListener("change", e => { fState.lang = e.target.value; renderSignups(); });
+  $("#liftF").addEventListener("click", e => { fState.lift = !fState.lift; e.target.setAttribute("aria-pressed", fState.lift); renderSignups(); });
+}
+function refreshFilterOptions(){
+  const roles = [...new Set([...ROLES, ...people.flatMap(p => p.roles)])];
+  const langs = [...new Set(people.flatMap(p => p.languages))].sort();
+  $("#roleF").innerHTML = `<option value="">Any role</option>` + roles.map(r => `<option ${r===fState.role?"selected":""}>${esc(r)}</option>`).join("");
+  $("#langF").innerHTML = `<option value="">Any language</option>` + langs.map(l => `<option ${l===fState.lang?"selected":""}>${esc(l)}</option>`).join("");
+}
+
+// ---------- render: schedule ----------
+function renderUnderstood(){
+  $("#understood").classList.remove("hide");
+  $("#understood").innerHTML = `<div class="eyebrow" style="margin-bottom:6px">We understood</div>` + SHIFTS.map(s =>
+    `<div class="u"><b>${s.label}</b><div>${plan[s.id].count} people${plan[s.id].reqs.map(r => `, ${r.n} ${r.key === "lift" ? (r.n === 1 ? "lifter" : "lifters") : esc(r.label) + (/interpreter/.test(r.label) ? "" : r.n === 1 ? " speaker" : " speakers")}`).join("")}</div></div>`).join("");
+}
+let openSwap = null;
+function renderSchedule(){
+  if (!sched) return;
+  const taken = assignedIds();
+  let filled = 0, total = 0, openNeeds = 0;
+  $("#cols").innerHTML = SHIFTS.map(s => {
+    const cov = coverage(s.id); filled += cov.filled; total += cov.need;
+    const missing = cov.reqs.filter(r => r.have < r.n);
+    openNeeds += missing.length + (cov.filled < cov.need ? 1 : 0);
+    const short = missing.length || cov.filled < cov.need;
+    const slots = sched[s.id].map((x, i) => {
+      const k = `${s.id}:${i}`;
+      const picker = openSwap === k && !approved ? `<select class="swappick" data-pick="${k}" aria-label="Choose a replacement">
+          <option value="">Choose someone free ${s.short}…</option>
+          ${candidatesFor(s.id).map(c => `<option value="${esc(c.id)}">${esc(c.name)} — ${esc(describe(c))}</option>`).join("")}
+          ${x.pid ? `<option value="__open">Leave this spot open</option>` : ""}</select>` : "";
+      if (!x.pid) return `<div class="slot open"><div class="role">Open spot</div>
+          <div class="who"><b>Unfilled</b>${approved ? "" : `<button class="swapbtn" data-swap="${k}">Fill</button>`}</div>${picker}</div>`;
+      const p = byId(x.pid); if (!p) return "";
+      x.name = p.name;
+      return `<div class="slot"><div class="role">${esc(x.role)}</div>
+        <div class="who"><b>${esc(p.name)}</b>${approved ? "" : `<button class="swapbtn" data-swap="${k}" aria-label="Swap ${esc(p.name)}">Swap</button>`}</div>
+        <div>${p.canLift ? '<span class="tag lift">Lifts</span>' : ""}${p.languages.map(l => `<span class="tag">${esc(l)}</span>`).join("")}${p.source === "web" ? '<span class="tag web">web</span>' : ""}</div>
+        <div class="why">${esc(x.why)}</div>${picker}</div>`;
+    }).join("");
+    const gaps = missing.map(r => {
+      const mover = people.find(p => meets(p, r.key) && p.shifts.includes(s.id) && taken.has(p.id) && !sched[s.id].some(x => x.pid === p.id));
+      const from = mover && SHIFTS.find(o => sched[o.id].some(x => x.pid === mover.id));
+      return `<div class="gap"><b>Open · ${esc(r.label)}</b><br>${mover
+        ? `${esc(mover.name)} could cover it, but moving them leaves ${from.label} one short.${approved ? "" : `<div class="row" style="margin-top:8px"><button class="btn small" data-move="${esc(mover.id)}" data-to="${s.id}">Move ${esc(firstName(mover.name))} here</button><button class="btn ghost small" data-leave>Leave open</button></div>`}`
+        : `No one free ${s.short} ${r.key === "lift" ? "can lift" : "speaks " + esc(r.key.slice(5))}. A new sign-up on the volunteer page will show up here.`}</div>`;
+    }).join("");
+    const backups = candidatesFor(s.id).slice(0, 3);
+    return `<div class="col ${short ? "short" : ""}">
+      <h3>${s.label}<small>${cov.filled} of ${cov.need} filled</small></h3>
+      <div class="reqs">${cov.reqs.map(r => `<span class="req ${r.have < r.n ? "miss" : ""}">${esc(r.label)} ${Math.min(r.have, r.n)}/${r.n}</span>`).join("")}<span class="req ${cov.filled < cov.need ? "miss" : ""}">People ${cov.filled}/${cov.need}</span></div>
+      ${gaps}${slots}
+      <div class="backups"><div class="h">Backups</div>${backups.length ? backups.map(b => `<div>${esc(b.name)}<span>${esc(describe(b))}</span></div>`).join("") : `<div><span>No one else is free ${s.short}</span></div>`}</div>
+    </div>`;
+  }).join("");
+  const reqChips = SHIFTS.flatMap(s => coverage(s.id).reqs.map(r => `<span class="req ${r.have < r.n ? "miss" : ""}">${s.short} · ${esc(r.label)} ${Math.min(r.have,r.n)}/${r.n}</span>`)).join("");
+  $("#summary").innerHTML = `<h3 style="margin-right:8px">${filled} of ${total} spots filled</h3>${openNeeds ? `<span class="tag amber">${openNeeds} need${openNeeds>1?"s":""} still open, in amber</span>` : `<span class="tag lift">Every need covered</span>`}<div class="reqs" style="margin:0;width:100%">${reqChips}</div>`;
+  $("#approve").disabled = approved;
+  $("#approvedBanner").classList.toggle("hide", !approved);
+  if (approved) $("#approvedText").textContent = `Schedule approved. ${filled} neighbors will help on Christmas Eve.`;
+  document.querySelector('[data-view="messages"]').disabled = !approved;
+  const pick = document.querySelector(".swappick"); if (pick) pick.focus();
+}
+$("#cols").addEventListener("click", e => {
+  const sw = e.target.closest("[data-swap]");
+  if (sw){ openSwap = openSwap === sw.dataset.swap ? null : sw.dataset.swap; renderSchedule(); return; }
+  const mv = e.target.closest("[data-move]");
+  if (mv){
+    const pid = mv.dataset.move, to = mv.dataset.to, p = byId(pid);
+    for (const s of SHIFTS){ const x = sched[s.id].find(x => x.pid === pid); if (x){ x.pid = null; x.role = "Open spot"; x.why = ""; } }
+    let slot = sched[to].find(x => !x.pid);
+    if (!slot){ // replace the latest-added person who isn't covering a requirement
+      const cov = plan[to].reqs;
+      slot = [...sched[to]].reverse().find(x => !cov.some(r => meets(byId(x.pid), r.key) && coverage(to).reqs.find(c => c.key === r.key).have <= r.n));
+      slot = slot || sched[to][sched[to].length - 1];
+    }
+    const lang = plan[to].reqs.find(r => r.key.startsWith("lang:") && meets(p, r.key));
+    Object.assign(slot, { pid, role: lang ? "Interpreter" : roleFor(p), why: reasonFor(p, to, lang ? lang.key : "fill") + " · moved by coordinator" });
+    toast(`${firstName(p.name)} moved to ${shiftOf(to).label}`); renderSchedule(); return;
+  }
+  if (e.target.closest("[data-leave]")) toast("Left open. It stays marked in amber.");
+});
+$("#cols").addEventListener("change", e => {
+  const sel = e.target.closest("[data-pick]"); if (!sel || !sel.value) return;
+  const [sid, i] = sel.dataset.pick.split(":"); const slot = sched[sid][+i];
+  const before = slot.pid ? byId(slot.pid) : null;
+  if (sel.value === "__open"){ Object.assign(slot, { pid:null, role:"Open spot", why:"" }); }
+  else {
+    const p = byId(sel.value);
+    const role = slot.pid ? slot.role : roleFor(p);
+    Object.assign(slot, { pid:p.id, role: role === "Open spot" ? roleFor(p) : role, why: reasonFor(p, sid, "fill") + " · picked by coordinator" });
+  }
+  openSwap = null;
+  toast(before ? `Swapped out ${firstName(before.name)}` : "Spot filled");
+  renderSchedule();
+});
+
+async function runAgent(){
+  plan = parseRequest($("#ask").value);
+  renderUnderstood();
+  approved = false; sent = {}; openSwap = null;
+  $("#result").classList.add("hide"); $("#thinking").classList.remove("hide");
+  $("#run").disabled = true;
+  const total = SHIFTS.reduce((n,s) => n + plan[s.id].count, 0);
+  const steps = [
+    `Reading ${people.length} sign-ups (${webCount} new from the web form)`,
+    `Checking who is free for each of the 3 shifts`,
+    `Matching lifters and ${new Set(SHIFTS.flatMap(s => plan[s.id].reqs.filter(r=>r.key.startsWith("lang:")).map(r=>r.label))).size} language needs`,
+    `Keeping sign-up order fair: first come, first served`,
+    `Preparing ${total} assignments and backups`,
+  ];
+  $("#thinkTitle").textContent = "Working on your schedule…";
+  $("#steps").innerHTML = steps.map(s => `<li><span class="dot"></span>${esc(s)}</li>`).join("");
+  const lis = [...document.querySelectorAll("#steps li")];
+  for (const li of lis){
+    li.classList.add("run");
+    await new Promise(r => setTimeout(r, REDUCED ? 60 : 520));
+    li.classList.remove("run"); li.classList.add("done"); li.querySelector(".dot").textContent = "✓";
+  }
+  sched = buildSchedule();
+  $("#thinkTitle").textContent = "Here's a suggestion";
+  $("#thinking").classList.add("hide");
+  $("#result").classList.remove("hide");
+  $("#run").disabled = false; $("#run").textContent = "✦ Suggest again";
+  renderSchedule(); renderSignups();
+}
+
+// ---------- messages ----------
+function messageFor(p, sid, role){
+  const r = role === "Any role" || role === "Open spot" ? "wherever we need you most" : `on ${role.toLowerCase()}`;
+  return `Hi ${firstName(p.name)}! You're confirmed for Christmas Eve, Thursday Dec 24, ${shiftOf(sid).label}, ${r} at the Richmond Hill food distribution in Queens.\n\nPlease arrive 15 minutes early and wear closed-toe shoes and warm layers.${p.languages.some(l => l !== "English") && role === "Interpreter" ? ` Your ${p.languages.filter(l=>l!=="English")[0]} will help neighbors feel at home.` : ""}\n\nThank you for being someone's angel this year.\n— Holiday Hands volunteer team`;
+}
+function renderMessages(){
+  const items = SHIFTS.flatMap(s => sched[s.id].filter(x => x.pid).map(x => ({ p: byId(x.pid), sid: s.id, role: x.role }))).filter(x => x.p);
+  $("#msgs").innerHTML = items.map(({p,sid,role}) => `<div class="msg">
+      <div class="to"><b>${esc(p.name)}</b><span>${shiftOf(sid).label} · ${esc(role)}</span></div>
+      <p id="m-${esc(p.id)}">${esc(messageFor(p, sid, role))}</p>
+      <div class="row between"><span class="st">${sent[p.id] ? "✓ Sent (simulated) " + esc(sent[p.id]) : ""}</span>
+      <div class="row"><button class="btn ghost small" data-copy="${esc(p.id)}">Copy</button><button class="btn small" data-send="${esc(p.id)}" ${sent[p.id] ? "disabled" : ""}>${sent[p.id] ? "Sent" : "Send"}</button></div></div></div>`).join("");
+  const left = items.filter(i => !sent[i.p.id]).length;
+  $("#sendAll").disabled = !left; $("#sendAll").textContent = left ? `Send all ${left} (simulated)` : "All sent (simulated)";
+}
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; }
+}
+$("#msgs").addEventListener("click", async e => {
+  const c = e.target.closest("[data-copy]");
+  if (c){ const ok = await copyText(document.getElementById("m-" + c.dataset.copy).textContent); c.textContent = ok ? "Copied ✓" : "Copy failed"; setTimeout(() => c.textContent = "Copy", 1600); return; }
+  const s = e.target.closest("[data-send]");
+  if (s){ sent[s.dataset.send] = new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}); toast(`Sent to ${firstName(byId(s.dataset.send).name)} (simulated)`); renderMessages(); }
+});
+$("#sendAll").addEventListener("click", () => {
+  const t = new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}); let n = 0;
+  for (const s of SHIFTS) for (const x of sched[s.id]) if (x.pid && !sent[x.pid]){ sent[x.pid] = t; n++; }
+  toast(`${n} confirmations sent (simulated). Nothing actually left this page.`); renderMessages();
+});
+
+// ---------- approve ----------
+function saveApproved(){
+  const out = { approvedAt: new Date().toISOString(), shifts: {} };
+  for (const s of SHIFTS) out.shifts[s.label] = sched[s.id].filter(x => x.pid && byId(x.pid)).map(x => ({ id:x.pid, name:byId(x.pid).name, role:x.role }));
+  try { localStorage.setItem(SCHEDULE_KEY, JSON.stringify(out)); } catch {}
+}
+$("#approve").addEventListener("click", () => {
+  approved = true; openSwap = null;
+  saveApproved();
+  renderSchedule(); window.scrollTo({ top:0, behavior: REDUCED ? "auto" : "smooth" });
+  toast("Schedule approved");
+});
+$("#reopen").addEventListener("click", () => { approved = false; try { localStorage.removeItem(SCHEDULE_KEY); } catch {} renderSchedule(); });
+$("#toMessages").addEventListener("click", () => show("messages"));
+
+// ---------- nav ----------
+function show(v){
+  document.querySelectorAll("nav.tabs [data-view]").forEach(b => b.setAttribute("aria-selected", b.dataset.view === v));
+  document.querySelectorAll("section.view").forEach(s => s.classList.toggle("hide", s.id !== "view-" + v));
+  if (v === "messages") renderMessages();
+  if (v === "schedule" && !sched) runAgent();
+  window.scrollTo({ top:0 });
+}
+document.querySelector("nav.tabs").addEventListener("click", e => { const b = e.target.closest("[data-view]"); if (b && !b.disabled) show(b.dataset.view); });
+$("#goAgent").addEventListener("click", () => show("schedule"));
+$("#run").addEventListener("click", runAgent);
+
+// ---------- shared record: demo sign-up + live refresh ----------
+$("#demoSignup").addEventListener("click", () => {
+  const raw = localStorage.getItem(SIGNUPS_KEY);
+  let list = [];
+  try { list = raw === null ? [] : JSON.parse(raw); } catch { list = null; }
+  if (!Array.isArray(list)){ toast("The shared sign-up record isn't readable, so it was left untouched"); return; }
+  const next = DEMO_POOL.find(d => !list.some(r => r && r.name === d.name));
+  if (!next){ toast("All demo sign-ups are already added"); return; }
+  list.push({ id: "demo-" + Math.random().toString(36).slice(2,9), ...next, status:"requested" });
+  localStorage.setItem(SIGNUPS_KEY, JSON.stringify(list));
+  sync(true);
+});
+// Edited or withdrawn sign-ups: anyone no longer free for their assigned shift leaves an open (amber) spot.
+function reconcileSchedule(){
+  if (!sched) return [];
+  const changed = [];
+  for (const s of SHIFTS) for (const x of sched[s.id]){
+    if (!x.pid) continue;
+    const p = byId(x.pid);
+    if (!p || !p.shifts.includes(s.id)){ changed.push(x.name || (p && p.name) || "A volunteer"); Object.assign(x, { pid:null, role:"Open spot", why:"" }); }
+    else { x.name = p.name; }
+  }
+  return changed;
+}
+function sync(force){
+  const added = loadPeople();
+  refreshFilterOptions(); renderSignups();
+  const changed = reconcileSchedule();
+  if (sched) renderSchedule();
+  if (approved && document.querySelector("#view-messages:not(.hide)")) renderMessages();
+  if (changed.length){ if (approved) saveApproved(); toast(`${changed.map(firstName).join(", ")} changed shifts. Their spot is open again.`); return; }
+  if (added > 0) toast(`${added} new sign-up${added > 1 ? "s" : ""} from the web form${sched && !approved ? ". Suggest again to include them." : ""}`);
+  else if (force) toast("Synced");
+}
+window.addEventListener("focus", () => sync(false));
+window.addEventListener("storage", e => { if (e.key === SIGNUPS_KEY || e.key === null) sync(false); });
+
+loadPeople(); setupFilters(); refreshFilterOptions(); renderSignups();
+document.querySelector('[data-view="messages"]').disabled = true;
+</script>
+</body>
+</html>

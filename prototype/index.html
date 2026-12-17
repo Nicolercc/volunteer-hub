@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holiday Hands · Demo</title>
+<style>
+:root{--navy:#101620;--ivory:#FFF5DE;--gold:#F3CE89;--muted:#b9b2a1;--line:#2a3548}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--navy);color:var(--ivory);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;
+  background-image:radial-gradient(ellipse at 50% -10%,rgba(243,206,137,.14),transparent 60%)}
+main{width:min(760px,100% - 40px);padding:48px 0}
+.eyebrow{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:700}
+h1{font:500 clamp(38px,6vw,60px)/1.04 "Iowan Old Style",Palatino,Georgia,serif;letter-spacing:-.02em;margin:10px 0 12px}
+h1 em{color:var(--gold)}
+p{color:var(--muted);margin:0 0 28px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}}
+a.card{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:18px;padding:24px;background:#161e2b;transition:border-color .15s}
+a.card:hover,a.card:focus-visible{border-color:var(--gold);outline:none}
+a.card b{display:block;font:500 24px/1.2 "Iowan Old Style",Palatino,Georgia,serif;margin:6px 0}
+a.card span{color:var(--muted);font-size:15px}
+.tip{margin-top:26px;font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:18px}
+footer{margin-top:28px;font-size:13px;color:#8f97a6}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">✦ Holiday Hands · Christmas Eve, Queens</div>
+  <h1>Two sides of one <em>evening</em></h1>
+  <p>Open both in this browser, side by side. A sign-up on the volunteer page shows up on the coordinator's roster right away.</p>
+  <div class="grid">
+    <a class="card" href="holiday-hands-angel.html" target="holiday-hands-volunteer"><span>Volunteer</span><b>Be someone’s angel</b><span>Pick shifts and get an angel card.</span></a>
+    <a class="card" href="coordinator.html" target="holiday-hands-coordinator"><span>Coordinator</span><b>Fill the schedule</b><span>See sign-ups, let the agent suggest, approve and confirm.</span></a>
+  </div>
+  <p class="tip">Sign-ups are kept in this browser only. Both pages must come from this same address; a different device or a private window starts empty.</p>
+  <footer>Concept demo. Not affiliated with or endorsed by River Fund New York. Use demo names only.</footer>
+</main>
+</body>
+</html>
